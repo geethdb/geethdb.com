@@ -17,8 +17,9 @@ const STEPS: Record<System, { commands: string; note: string }> = {
 Expand-Archive geethdb-windows-x64.zip .
 cd geethdb-${VERSION}
 .\\geethdb.exe init`,
-    note: `Windows does not know the publisher of geethdb yet. If it says that it protected your PC, choose More info and
-      then Run anyway. Compare the checksum first, if you want to be sure of the file.`,
+    note: `The program is not signed yet. If you load it with a browser, Windows can say that it protected your PC, because
+      it does not know who has made it. With these lines it usually does not ask. Compare the checksum below either way:
+      it shows that you have the same file as everybody else.`,
   },
   linux: {
     commands: unix('geethdb-linux-x64.tar.gz'),
@@ -93,8 +94,8 @@ cd geethdb-${VERSION}
       }
 
       <h2 id="before">Before you rely on it</h2>
-      <p>geethdb is young. No expert from outside has checked its security, and it has not been through a real power cut.
-        Do not keep the only copy of anything important in it.
+      <p>geethdb is young. No expert from outside has checked its security, and it has not been through a power
+        cut of a real computer. Do not keep the only copy of anything important in it.
         <a routerLink="/docs/files">geethdb export</a> writes one that you can read without geethdb.</p>
     </section>
   `,

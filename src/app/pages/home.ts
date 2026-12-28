@@ -219,8 +219,8 @@ Members   4.640709046129003e-1`,
     <section class="honest" aria-labelledby="honest">
       <h2 id="honest">Before you rely on it</h2>
       <p>geethdb is young. It is tested by stopping it at every step, by damaging its files and by comparing its answers with those
-        of SQLite. No expert from outside has checked its security yet, and it has not been through a real power cut. Do not keep the
-        only copy of anything important in it. <a routerLink="/docs/files">Exporting</a> writes one that you can read without geethdb.</p>
+        of SQLite. No expert from outside has checked its security yet, and it has not been through a power cut of a
+        real computer. Do not keep the only copy of anything important in it. <a routerLink="/docs/files">Exporting</a> writes one that you can read without geethdb.</p>
     </section>
   `,
 })
