@@ -3,17 +3,17 @@ import { RouterLink } from '@angular/router';
 
 import { about } from '../about.ts';
 import { Command } from '../parts/command.ts';
-import { DATE, DOWNLOADS, GITHUB, NAMES, systemOf, VERSION } from '../release.ts';
+import { DATE, DOWNLOADS, FULL_FOLDER, NAMES, READY, SUMS, systemOf, VERSION } from '../release.ts';
 import type { System } from '../release.ts';
 
-const unix = (file: string) => `curl -LO https://github.com/geethdb/docs/releases/latest/download/${file}
+const unix = (file: string) => `curl -LO ${FULL_FOLDER}${file}
 tar -xzf ${file}
 cd geethdb-${VERSION}
 ./geethdb init`;
 
 const STEPS: Record<System, { commands: string; note: string }> = {
   windows: {
-    commands: `curl.exe -LO https://github.com/geethdb/docs/releases/latest/download/geethdb-windows-x64.zip
+    commands: `curl.exe -LO ${FULL_FOLDER}geethdb-windows-x64.zip
 Expand-Archive geethdb-windows-x64.zip .
 cd geethdb-${VERSION}
 .\\geethdb.exe init`,
@@ -40,6 +40,9 @@ cd geethdb-${VERSION}
       <h1>Download geethdb</h1>
       <p class="lead">Version {{ version }}{{ date ? ', ' + date : '' }}. One program with everything in it, geeth navigator too. There
         is nothing else to install.</p>
+      @if (!ready) {
+        <p class="notice" role="note"><strong>The program is not online yet.</strong> The files below are placeholders.</p>
+      }
       <div class="wide">
         <table>
           <thead>
@@ -80,21 +83,21 @@ cd geethdb-${VERSION}
           }
         </dl>
       } @else {
-        <p>The file <code>SHA256SUMS</code> beside the downloads has the SHA-256 of each of them.</p>
+        <p>The file <a [href]="sums">SHA256SUMS</a> beside the downloads has the SHA-256 of each of them.</p>
       }
 
       <h2 id="before">Before you rely on it</h2>
       <p>geethdb is young. No expert from outside has checked its security, and it has not been through a real power cut.
         Do not keep the only copy of anything important in it.
         <a routerLink="/docs/files">geethdb export</a> writes one that you can read without geethdb.</p>
-      <p><a [href]="github + '/releases'">All versions</a></p>
     </section>
   `,
 })
 export class Downloads {
   protected readonly version = VERSION;
   protected readonly date = DATE;
-  protected readonly github = GITHUB;
+  protected readonly ready = READY;
+  protected readonly sums = SUMS;
   protected readonly downloads = DOWNLOADS;
   protected readonly hasSums = DOWNLOADS.every((one) => one.sha256);
   protected readonly names = NAMES;

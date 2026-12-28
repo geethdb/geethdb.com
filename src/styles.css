@@ -63,6 +63,7 @@ thead th { font-weight: 600; color: var(--faint); }
 .button.quiet { background: var(--page); color: var(--button); }
 .button.quiet:hover { background: var(--water); }
 .lead { font-size: 1.1875rem; line-height: 1.55; color: var(--ink); }
+.notice { padding: 0.7rem 1rem; background: var(--land); border-left: 4px solid var(--mark); color: var(--ink); }
 .small, .hint { color: var(--faint); font-size: 0.9375rem; }
 
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 3; padding: 0.6rem 1rem; font: inherit; }

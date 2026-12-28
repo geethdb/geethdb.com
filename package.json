@@ -5,6 +5,7 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "release": "node tools/release.ts",
     "guides": "node tools/guides.ts",
     "start": "npm run guides && ng serve",
     "build": "npm run guides && ng build",

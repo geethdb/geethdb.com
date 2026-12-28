@@ -49,7 +49,8 @@ test('every link inside of the website leads somewhere', () => {
       if (/^https:/.test(address!)) continue;
       const { pathname, hash } = new URL(address!, `http://x${base}`);
       assert.ok(pathname.startsWith(base) || pathname + '/' === base, `${page} links to ${address}`);
-      const target = join(site, pathname.slice(base.length), 'index.html');
+      const file = join(site, pathname.slice(base.length));
+      const target = existsSync(file) && statSync(file).isFile() ? file : join(file, 'index.html');
       assert.ok(existsSync(target), `${page} links to ${address}`);
       if (hash) assert.ok(readFileSync(target, 'utf8').includes(`id="${hash.slice(1)}"`), `${page} links to ${address}`);
       count++;

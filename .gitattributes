@@ -1,3 +1,6 @@
 * text=auto eol=lf
 *.woff binary
 *.webp binary
+*.zip binary
+*.gz binary
+public/files/SHA256SUMS -text

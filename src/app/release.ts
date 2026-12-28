@@ -1,20 +1,25 @@
 import release from './release.json' with { type: 'json' };
 
-/** What there is to download. packaging/publish.sh of geethdb writes release.json. */
+/** What there is to download. `npm run release` writes release.json. */
 export type File = { file: string; bytes: number; sha256: string };
 export const VERSION: string = release.version;
 export const DATE: string = release.date;
 const FILES: File[] = release.files;
 
 export const GITHUB = 'https://github.com/geethdb/docs';
-const NEWEST = `${GITHUB}/releases/latest/download`;
+/** Whether the real files are online. Without an address, the buttons lead to the placeholders in public/files. */
+export const READY = release.address !== '';
+const FOLDER = READY ? release.address.replace(/\/*$/, '/') : 'files/';
+/** The same folder for commands, which need the whole address. */
+export const FULL_FOLDER = READY ? FOLDER : `https://geethdb.com/${FOLDER}`;
+export const SUMS = `${FOLDER}SHA256SUMS`;
 
 export type System = 'windows' | 'mac' | 'linux';
 export type Download = { system: System; name: string; chip: string; file: string; link: string; bytes: number; sha256: string };
 
 const made = (system: System, name: string, chip: string, file: string): Download => {
   const known = FILES.find((f) => f.file === file);
-  return { system, name, chip, file, link: `${NEWEST}/${file}`, bytes: known?.bytes ?? 0, sha256: known?.sha256 ?? '' };
+  return { system, name, chip, file, link: FOLDER + file, bytes: known?.bytes ?? 0, sha256: known?.sha256 ?? '' };
 };
 
 export const DOWNLOADS: Download[] = [

@@ -33,6 +33,22 @@ work.
 
 For another host, run `npm run build` and `npm run online`, and take the folder `dist/website/browser`.
 
-## New versions of geethdb
+## The downloads
 
-`packaging/publish.sh` of geethdb writes `src/app/release.json` with the sizes and checksums of the downloads.
+The programs are not kept here. Until they are online somewhere else, the buttons lead to the placeholders in
+`public/files`, and the page says so.
+
+Put the real files into a folder, with these names, and upload them to a place that everyone can read, such as an S3
+bucket:
+
+`geethdb-windows-x64.zip`, `geethdb-linux-x64.tar.gz`, `geethdb-linux-arm64.tar.gz`, `geethdb-mac-arm64.tar.gz`,
+`geethdb-mac-x64.tar.gz`, `SHA256SUMS`
+
+Then tell the website the version, the folder, and the address of the place:
+
+```
+npm run release 0.1.0 ../files https://BUCKET.s3.REGION.amazonaws.com/geethdb/
+```
+
+This writes `src/app/release.json` with the address, the sizes and the checksums. Commit and push it. After the first
+time, `public/files` can go.
