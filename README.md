@@ -44,6 +44,24 @@ bucket:
 `geethdb-windows-x64.zip`, `geethdb-linux-x64.tar.gz`, `geethdb-linux-arm64.tar.gz`, `geethdb-mac-arm64.tar.gz`,
 `geethdb-mac-x64.tar.gz`, `SHA256SUMS`
 
+Files that are missing are no problem: their buttons say "Not yet". The bucket has to let everyone read them, for
+example with this policy, in S3 under **Permissions → Bucket policy**, after switching off **Block public access** for
+this bucket. Use a bucket that has nothing else in it:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Principal": "*",
+      "Action": "s3:GetObject",
+      "Resource": "arn:aws:s3:::BUCKET/geethdb/*"
+    }
+  ]
+}
+```
+
 Then tell the website the version, the folder, and the address of the place:
 
 ```

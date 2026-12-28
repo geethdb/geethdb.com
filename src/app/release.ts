@@ -15,11 +15,22 @@ export const FULL_FOLDER = READY ? FOLDER : `https://geethdb.com/${FOLDER}`;
 export const SUMS = `${FOLDER}SHA256SUMS`;
 
 export type System = 'windows' | 'mac' | 'linux';
-export type Download = { system: System; name: string; chip: string; file: string; link: string; bytes: number; sha256: string };
+export type Download = {
+  system: System;
+  name: string;
+  chip: string;
+  file: string;
+  link: string;
+  bytes: number;
+  sha256: string;
+  /** Not every system has its file from the first day on. */
+  there: boolean;
+};
 
 const made = (system: System, name: string, chip: string, file: string): Download => {
   const known = FILES.find((f) => f.file === file);
-  return { system, name, chip, file, link: FOLDER + file, bytes: known?.bytes ?? 0, sha256: known?.sha256 ?? '' };
+  const there = !READY || known !== undefined;
+  return { system, name, chip, file, link: FOLDER + file, bytes: known?.bytes ?? 0, sha256: known?.sha256 ?? '', there };
 };
 
 export const DOWNLOADS: Download[] = [

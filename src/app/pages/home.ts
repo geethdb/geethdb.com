@@ -235,7 +235,7 @@ export class Home {
   protected readonly at = signal(0);
   protected readonly now = computed(() => ASKED[this.at()]!);
   private readonly system = signal<System | null>(null);
-  protected readonly yours = computed(() => DOWNLOADS.find((one) => one.system === this.system()));
+  protected readonly yours = computed(() => DOWNLOADS.find((one) => one.there && one.system === this.system()));
   private readonly safe = inject(DomSanitizer);
   protected readonly question = computed(() =>
     this.safe.bypassSecurityTrustHtml(highlight(this.now().question, this.now().language)),

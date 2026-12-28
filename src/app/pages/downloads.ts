@@ -54,7 +54,13 @@ cd geethdb-${VERSION}
                 <th scope="row">{{ one.name }}</th>
                 <td>{{ one.chip }}</td>
                 <td>{{ one.bytes ? size(one.bytes) : '' }}</td>
-                <td><a class="button" [href]="one.link">{{ one.file }}</a></td>
+                <td>
+                  @if (one.there) {
+                    <a class="button" [href]="one.link">{{ one.file }}</a>
+                  } @else {
+                    Not yet
+                  }
+                </td>
               </tr>
             }
           </tbody>
@@ -77,7 +83,7 @@ cd geethdb-${VERSION}
         <p>The SHA-256 of each file. <code>Get-FileHash FILE</code> shows it on Windows, <code>sha256sum FILE</code> on Linux and
           <code>shasum -a 256 FILE</code> on a Mac.</p>
         <dl class="sums">
-          @for (one of downloads; track one.file) {
+          @for (one of there; track one.file) {
             <dt>{{ one.file }}</dt>
             <dd><code>{{ one.sha256 }}</code></dd>
           }
@@ -99,12 +105,16 @@ export class Downloads {
   protected readonly ready = READY;
   protected readonly sums = SUMS;
   protected readonly downloads = DOWNLOADS;
-  protected readonly hasSums = DOWNLOADS.every((one) => one.sha256);
+  protected readonly there = DOWNLOADS.filter((one) => one.there);
+  protected readonly hasSums = this.there.every((one) => one.sha256);
   protected readonly names = NAMES;
-  protected readonly systems: System[] = ['windows', 'linux', 'mac'];
+  protected readonly systems = (['windows', 'linux', 'mac'] as const).filter((system) => this.there.some((one) => one.system === system));
   protected readonly yours = signal<System | null>(null);
   protected readonly picked = signal<System | null>(null);
-  protected readonly chosen = computed(() => this.picked() ?? this.yours() ?? 'windows');
+  protected readonly chosen = computed(() => {
+    const wanted = this.picked() ?? this.yours();
+    return wanted && this.systems.includes(wanted) ? wanted : this.systems[0]!;
+  });
   protected readonly steps = computed(() => STEPS[this.chosen()]);
 
   constructor() {
