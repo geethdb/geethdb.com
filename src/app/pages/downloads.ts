@@ -1,0 +1,115 @@
+import { afterNextRender, Component, computed, signal } from '@angular/core';
+import { RouterLink } from '@angular/router';
+
+import { about } from '../about.ts';
+import { Command } from '../parts/command.ts';
+import { DATE, DOWNLOADS, GITHUB, NAMES, systemOf, VERSION } from '../release.ts';
+import type { System } from '../release.ts';
+
+const unix = (file: string) => `curl -LO https://github.com/geethdb/docs/releases/latest/download/${file}
+tar -xzf ${file}
+cd geethdb-${VERSION}
+./geethdb init`;
+
+const STEPS: Record<System, { commands: string; note: string }> = {
+  windows: {
+    commands: `curl.exe -LO https://github.com/geethdb/docs/releases/latest/download/geethdb-windows-x64.zip
+Expand-Archive geethdb-windows-x64.zip .
+cd geethdb-${VERSION}
+.\\geethdb.exe init`,
+    note: `Windows does not know the publisher of geethdb yet. If it says that it protected your PC, choose More info and
+      then Run anyway. Compare the checksum first, if you want to be sure of the file.`,
+  },
+  linux: {
+    commands: unix('geethdb-linux-x64.tar.gz'),
+    note: `The program runs on every Linux with glibc 2.28 or later, such as Ubuntu 20.04, Debian 10 and RHEL 8. For an ARM
+      processor, put arm64 in the place of x64.`,
+  },
+  mac: {
+    commands: unix('geethdb-mac-arm64.tar.gz'),
+    note: `For a Mac with an Intel chip, put x64 in the place of arm64. If you have loaded the file with a browser, macOS
+      refuses to open it, because Apple does not know it. This line allows it: xattr -d com.apple.quarantine geethdb`,
+  },
+};
+
+@Component({
+  selector: 'gd-downloads',
+  imports: [Command, RouterLink],
+  template: `
+    <section class="plain downloads">
+      <h1>Download geethdb</h1>
+      <p class="lead">Version {{ version }}{{ date ? ', ' + date : '' }}. One program with everything in it, geeth navigator too. There
+        is nothing else to install.</p>
+      <div class="wide">
+        <table>
+          <thead>
+            <tr><th>System</th><th>Processor</th><th>Size</th><th>Download</th></tr>
+          </thead>
+          <tbody>
+            @for (one of downloads; track one.file) {
+              <tr [class.yours]="one.system === yours()">
+                <th scope="row">{{ one.name }}</th>
+                <td>{{ one.chip }}</td>
+                <td>{{ one.bytes ? size(one.bytes) : '' }}</td>
+                <td><a class="button" [href]="one.link">{{ one.file }}</a></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+
+      <h2 id="first">The first minute</h2>
+      <div class="tabs" role="group" aria-label="Your system">
+        @for (system of systems; track system) {
+          <button type="button" [attr.aria-pressed]="system === chosen()" (click)="picked.set(system)">{{ names[system] }}</button>
+        }
+      </div>
+      <gd-command [text]="steps().commands" />
+      <p>{{ steps().note }}</p>
+      <p>The last line makes your first database and shows its key. Write the key down. Then go on with
+        <a routerLink="/docs/getting-started">Getting started</a>.</p>
+
+      <h2 id="checksums">Checksums</h2>
+      @if (hasSums) {
+        <p>The SHA-256 of each file. <code>Get-FileHash FILE</code> shows it on Windows, <code>sha256sum FILE</code> on Linux and
+          <code>shasum -a 256 FILE</code> on a Mac.</p>
+        <dl class="sums">
+          @for (one of downloads; track one.file) {
+            <dt>{{ one.file }}</dt>
+            <dd><code>{{ one.sha256 }}</code></dd>
+          }
+        </dl>
+      } @else {
+        <p>The file <code>SHA256SUMS</code> beside the downloads has the SHA-256 of each of them.</p>
+      }
+
+      <h2 id="before">Before you rely on it</h2>
+      <p>geethdb is young. No expert from outside has checked its security, and it has not been through a real power cut.
+        Do not keep the only copy of anything important in it.
+        <a routerLink="/docs/files">geethdb export</a> writes one that you can read without geethdb.</p>
+      <p><a [href]="github + '/releases'">All versions</a></p>
+    </section>
+  `,
+})
+export class Downloads {
+  protected readonly version = VERSION;
+  protected readonly date = DATE;
+  protected readonly github = GITHUB;
+  protected readonly downloads = DOWNLOADS;
+  protected readonly hasSums = DOWNLOADS.every((one) => one.sha256);
+  protected readonly names = NAMES;
+  protected readonly systems: System[] = ['windows', 'linux', 'mac'];
+  protected readonly yours = signal<System | null>(null);
+  protected readonly picked = signal<System | null>(null);
+  protected readonly chosen = computed(() => this.picked() ?? this.yours() ?? 'windows');
+  protected readonly steps = computed(() => STEPS[this.chosen()]);
+
+  constructor() {
+    about('Download geethdb for Windows, Linux and Mac', 'One program with everything in it. Nothing else to install.');
+    afterNextRender(() => this.yours.set(systemOf(navigator.userAgent)));
+  }
+
+  protected size(bytes: number): string {
+    return `${(bytes / 1e6).toFixed(1)} MB`;
+  }
+}

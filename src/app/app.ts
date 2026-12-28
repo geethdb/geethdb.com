@@ -1,0 +1,45 @@
+import { DOCUMENT } from '@angular/common';
+import { Component, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+
+import { GITHUB } from './release.ts';
+
+@Component({
+  selector: 'gd-root',
+  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  template: `
+    <button class="skip" type="button" (click)="skip()">Skip to the text</button>
+    <header class="top">
+      <a class="name" routerLink="/">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <circle class="ring" cx="16" cy="16" r="14.5" />
+          <path class="north" d="M16 3.5 19.4 16H12.6z" />
+          <path class="south" d="M16 28.5 12.6 16h6.8z" />
+        </svg>
+        geethdb
+      </a>
+      <nav aria-label="Pages">
+        <a routerLink="/docs" routerLinkActive="here" ariaCurrentWhenActive="page">Guides</a>
+        <a routerLink="/downloads" routerLinkActive="here" ariaCurrentWhenActive="page">Downloads</a>
+        <a class="far" [href]="github">GitHub</a>
+      </nav>
+    </header>
+    <main id="text" tabindex="-1"><router-outlet /></main>
+    <footer class="bottom">
+      <p>geethdb, a database for SQL, documents, jobs and search.</p>
+      <nav aria-label="More">
+        <a routerLink="/docs/getting-started">Getting started</a>
+        <a routerLink="/docs/security">Security</a>
+        <a [href]="github + '/issues'">Report a problem</a>
+      </nav>
+    </footer>
+  `,
+})
+export class App {
+  protected readonly github = GITHUB;
+  private readonly page = inject(DOCUMENT);
+
+  protected skip(): void {
+    this.page.getElementById('text')?.focus();
+  }
+}

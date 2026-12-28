@@ -1,0 +1,50 @@
+# Builds the website with the newest guides, looks at it in a browser, and puts it online with GitHub Pages.
+name: website
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 4 * * *' # The guides are a project of their own and change without this one.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: website
+  cancel-in-progress: true
+
+jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: geethdb/docs
+          path: docs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/configure-pages@v5
+        id: pages
+      # Until geethdb.com leads here, the website is in a folder of geethdb.github.io.
+      - run: npm run online
+        env:
+          BASE: ${{ steps.pages.outputs.base_path }}/
+      - run: npm test
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist/website/browser
+      - uses: actions/deploy-pages@v4
+        id: online
