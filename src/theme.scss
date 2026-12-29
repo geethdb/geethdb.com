@@ -1,0 +1,11 @@
+// What the website takes from Geeth Theme: the colors and shapes of every theme, the panel and its icons. The rest of
+// the look is in styles.css, which works its colors out from these.
+@use '@geeth.io/theme/scss/config' with (
+  $font-text: ('Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif),
+  $font-display: ('B612', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif),
+  $font-mono: ('Cascadia Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace)
+);
+@use '@geeth.io/theme/scss/themes';
+@use '@geeth.io/theme/scss/components/icons';
+@use '@geeth.io/theme/scss/components/theme-picker';
+@use '@geeth.io/theme/scss/themes/effects';

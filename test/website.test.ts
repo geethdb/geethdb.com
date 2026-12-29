@@ -9,6 +9,9 @@ import type { AddressInfo } from 'node:net';
 import { extname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
+import { PALETTES, THEMES } from '@geeth.io/theme';
+
+import { lookTokens, themeTokens } from '../node_modules/@geeth.io/theme/js/color.js';
 import { find } from '../src/app/find.ts';
 import type { Part } from '../src/app/find.ts';
 import { highlight } from '../src/app/highlight.ts';
@@ -20,7 +23,7 @@ const site = join(import.meta.dirname, '..', 'dist', 'website', 'browser');
 // The folder in which the website will be, such as /geethdb.com/. tools/online.ts sets it.
 const base = /<base href="([^"]+)"/.exec(readFileSync(join(site, 'index.html'), 'utf8'))![1]!;
 const TYPES: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff': 'font/woff',
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const pages = readdirSync(site, { recursive: true, encoding: 'utf8' })
   .filter((file) => /(^|[\\/])index\.html$/.test(file) && !file.startsWith('404'))
@@ -63,7 +66,7 @@ test('every link inside of the website leads somewhere', () => {
 
 test('the licences of others come with the website', () => {
   const text = readFileSync(join(site, 'licences.txt'), 'utf8');
-  for (const wanted of ['Geeth LLC', 'SIL OPEN FONT LICENSE', '@angular/core', 'rxjs']) assert.ok(text.includes(wanted), wanted);
+  for (const wanted of ['Geeth LLC', 'SIL OPEN FONT LICENSE', 'typefaces/outfit/LICENSE', '@angular/core', 'rxjs']) assert.ok(text.includes(wanted), wanted);
 });
 
 test('the text of a guide becomes a page and nothing in it gets loose', () => {
@@ -147,6 +150,109 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
       });
     }
   }
+
+  test('the panel changes the look of every page', async () => {
+    const page = await browser.page();
+    const features = [{ name: 'prefers-color-scheme', value: 'light' }, { name: 'prefers-reduced-motion', value: 'reduce' }];
+    await page.send('Emulation.setEmulatedMedia', { features });
+    const color = (of: string, what = 'backgroundColor') => page.eval<string>(`getComputedStyle(document.querySelector('${of}')).${what}`);
+    await page.go(address);
+    await page.click('Geeth Theme');
+    await page.sees('Color palettes', 'Sea Chart');
+    assert.deepEqual([await color('.top'), await color('.sea', 'filter')], ['rgb(5, 37, 54)', 'none']);
+    await page.fill('Search palettes', 'bordeaux gold');
+    await page.click('Bordeaux Gold');
+    await page.until(`!document.documentElement.hasAttribute('data-chart')`, 'other colors');
+    assert.notEqual(await color('.top'), 'rgb(5, 37, 54)');
+    assert.match(await color('.sea', 'filter'), /#sea/);
+    await page.click('Dark');
+    await page.until(`document.documentElement.dataset.mode === 'dark'`, 'dark mode');
+    await page.click('Fonts');
+    await page.fill('Search fonts', 'opera');
+    await page.click('Bright ideas');
+    const loaded = `[...document.fonts].some((font) => font.family.includes('Geeth') && font.status === 'loaded')`;
+    await page.until(loaded, 'the typeface');
+    await page.press('Escape');
+    const dark = await color('body', 'color');
+    // The look is there before the script of the page runs, and on the other pages as well.
+    await page.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `document.addEventListener('DOMContentLoaded', () => { window.__first = [document.documentElement.dataset.mode, getComputedStyle(document.querySelector('.top')).backgroundColor]; })`,
+    });
+    for (const name of ['', 'docs/queries']) {
+      await page.go(address + name);
+      assert.deepEqual(await page.eval('window.__first'), ['dark', await color('.top')]);
+      await page.until(`document.querySelector('.g-theme-switch')`, 'the switch');
+      assert.equal(await color('body', 'color'), dark);
+      assert.match(await color('h1', 'fontFamily'), /Geeth/);
+      await page.until(loaded, 'the typeface');
+    }
+    await page.click('Geeth Theme');
+    await page.click('Reset');
+    await page.until(`document.documentElement.hasAttribute('data-chart')`, 'the chart');
+    assert.equal(await color('.top'), 'rgb(5, 37, 54)');
+    assert.deepEqual(page.problems, []);
+  });
+
+  test('text can be read with every palette and in every theme', async () => {
+    const page = await browser.page();
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    const looks = [
+      ...PALETTES.map((one, n) => ({ palette: one.id, theme: THEMES[0]!.id, mode: n % 2 ? 'dark' : 'light' })),
+      ...THEMES.map((one, n) => ({ palette: '', theme: one.id, mode: n % 2 ? 'dark' : 'light' })),
+    ] as const;
+    const faults: string[] = [];
+    for (const name of ['', 'downloads', 'docs/queries']) {
+      await page.go(address + name);
+      await page.until(`document.querySelector('.g-theme-switch')`, 'the switch');
+      for (const look of name ? looks.filter((_, n) => n % 9 === 0) : looks) {
+        const [theme, palette] = [THEMES.find((one) => one.id === look.theme)!, PALETTES.find((one) => one.id === look.palette)];
+        const style = palette ? lookTokens(theme, look.mode, { palette }) : themeTokens(theme, look.mode);
+        await page.eval(`(() => {
+          const root = document.documentElement;
+          Object.assign(root.dataset, ${JSON.stringify({ theme: look.theme, mode: look.mode })});
+          root.toggleAttribute('data-chart', ${look.palette === 'sea-chart'});
+          root.style.cssText = ${JSON.stringify(Object.entries(style!).map(([key, value]) => `${key}:${value}`).join(';'))};
+        })()`);
+        // The library makes text just readable enough, and whole numbers for its colors can cost a thousandth.
+        const found = (await page.faults()).filter((fault) => !fault.startsWith('4.50 '));
+        faults.push(...found.map((fault) => `${name || 'the first page'} with ${JSON.stringify(look)}: ${fault}`));
+      }
+    }
+    assert.deepEqual(faults, []);
+  });
+
+  test('the needle follows the mouse and comes back', async () => {
+    const page = await browser.page();
+    await page.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 860, deviceScaleFactor: 1, mobile: false });
+    const angle = `(() => { const m = new DOMMatrix(getComputedStyle(document.querySelectorAll('.turns')[1]).transform); return (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360; })()`;
+    const points = (to: number, what: string) => page.until(`Math.abs(((${angle} - ${to}) % 360 + 540) % 360 - 180) < 2`, what);
+    const move = (x: number, y: number) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await page.go(address);
+    await page.until(`document.querySelector('.compass.live')`, 'a compass that follows');
+    const { x, y } = await page.eval<{ x: number; y: number }>(
+      `(() => { const r = document.querySelector('.compass').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
+    );
+    await move(x - 150, y);
+    await points(270, 'the needle to the left');
+    await move(x + 60, y + 60);
+    await points(135, 'the needle to the lower right');
+    // The mouse stays still, so the needle goes back to SQL, which was chosen.
+    await points(0, 'the needle at the top');
+    await page.click('Jobs');
+    await points(144, 'the needle at the jobs');
+    await move(20, y);
+    await points(270, 'the needle to the left again');
+    await points(144, 'the needle at what was chosen');
+
+    await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
+    await page.until(`!document.querySelector('.compass.live')`, 'less motion');
+    await move(x - 150, y);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    await points(144, 'the needle where it was');
+    await page.click('Documents');
+    await points(72, 'the needle at the documents');
+    assert.deepEqual(page.problems, []);
+  });
 
   test('somebody finds the download, a guide and a place in it', async () => {
     const page = await browser.page();

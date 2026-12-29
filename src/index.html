@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="geeth" data-chart>
   <head>
     <meta charset="utf-8" />
     <base href="/" />
@@ -7,6 +7,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#052536" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <script>
+      // Shows what somebody has chosen before the first picture appears. src/app/parts/look.ts does the rest.
+      try {
+        const saved = (name) => localStorage.getItem('geeth-' + name), root = document.documentElement;
+        const device = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light', mode = saved('mode') || 'auto';
+        root.dataset.theme = saved('theme') || 'geeth';
+        root.dataset.mode = mode === 'auto' ? device : mode;
+        root.dataset.icons = saved('icons') || 'line';
+        const colors = JSON.parse(saved('colors')), own = JSON.parse(saved('edits'))?.['sea-chart'];
+        if ((colors && colors.palette !== 'sea-chart') || (own && Object.values(own).some((all) => Object.keys(all).length))) delete root.dataset.chart;
+        if (saved('faces')) document.head.append(Object.assign(document.createElement('style'), { textContent: saved('faces') }));
+        root.style.cssText = JSON.parse(saved('style') || '{}')[root.dataset.mode] || '';
+      } catch {}
+    </script>
   </head>
   <body>
     <gd-root></gd-root>

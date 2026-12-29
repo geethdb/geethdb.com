@@ -3,11 +3,13 @@ import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Finder, SearchButton } from './parts/finder.ts';
+import { Look } from './parts/look.ts';
+import { Sea } from './parts/sea.ts';
 import { GITHUB } from './release.ts';
 
 @Component({
   selector: 'gd-root',
-  imports: [Finder, RouterLink, RouterLinkActive, RouterOutlet, SearchButton],
+  imports: [Finder, Look, RouterLink, RouterLinkActive, RouterOutlet, Sea, SearchButton],
   template: `
     <button class="skip" type="button" (click)="skip()">Skip to the text</button>
     <header class="top">
@@ -25,6 +27,7 @@ import { GITHUB } from './release.ts';
         <a routerLink="/downloads" routerLinkActive="here" ariaCurrentWhenActive="page">Downloads</a>
         <a class="far" [href]="github">GitHub</a>
       </nav>
+      <gd-look />
     </header>
     <main id="text" tabindex="-1"><router-outlet /></main>
     <footer class="bottom">
@@ -39,6 +42,7 @@ import { GITHUB } from './release.ts';
       </nav>
     </footer>
     <gd-finder />
+    <gd-sea />
   `,
 })
 export class App {
@@ -47,7 +51,7 @@ export class App {
 
   constructor() {
     // Headings that a link leads to stay below the bar at the top.
-    inject(ViewportScroller).setOffset([0, 88]);
+    inject(ViewportScroller).setOffset(() => [0, (this.page.querySelector<HTMLElement>('.top')?.offsetHeight ?? 68) + 20]);
   }
 
   protected skip(): void {

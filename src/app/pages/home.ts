@@ -5,6 +5,7 @@ import { RouterLink } from '@angular/router';
 import { about } from '../about.ts';
 import { GROUPS } from '../guides/made/index.ts';
 import { highlight } from '../highlight.ts';
+import { Compass } from '../parts/compass.ts';
 import { SearchButton } from '../parts/finder.ts';
 import { Harbor } from '../parts/harbor.ts';
 import { SOUNDINGS } from '../parts/soundings.ts';
@@ -92,7 +93,7 @@ const HARD = [
 
 @Component({
   selector: 'gd-home',
-  imports: [Harbor, RouterLink, SearchButton],
+  imports: [Compass, Harbor, RouterLink, SearchButton],
   template: `
     <section class="hero">
       <picture>
@@ -117,7 +118,7 @@ const HARD = [
           <a class="button big quiet" routerLink="/docs/getting-started">Get started</a>
         </p>
       </div>
-      <div class="compass" role="group" aria-label="Ways to ask">
+      <div class="compass" [gdCompass]="at()" role="group" aria-label="Ways to ask">
         <div class="plate"><div class="hole"><div class="hole"><div class="hole"></div></div></div></div>
         <svg viewBox="-200 -200 400 400" aria-hidden="true">
           @for (turn of turns; track turn) {
@@ -129,14 +130,14 @@ const HARD = [
           @for (turn of [0, 90, 180, 270]; track turn) {
             <g [attr.transform]="'rotate(' + turn + ')'"><path class="point dim" d="M0-108 15-15 0 0z" /><path class="point" d="M0-108-15-15 0 0z" /></g>
           }
-          <g class="needle fall" transform="translate(6 9)"><path [style.transform]="'rotate(' + turned() + 'deg)'" d="M0-122 17 0 0 92-17 0z" /></g>
-          <g class="needle" [style.transform]="'rotate(' + turned() + 'deg)'">
+          <g class="fall"><path class="turns" d="M0-122 17 0 0 92-17 0z" /></g>
+          <g class="turns">
             <path class="n1" d="M0-122V0H-17z" /><path class="n2" d="M0-122V0H17z" /><path class="s1" d="M0 92V0H-17z" /><path class="s2" d="M0 92V0H17z" />
           </g>
           <circle class="pin" r="7" />
         </svg>
         @for (one of asked; track one.name; let i = $index) {
-          <button type="button" [style.left.%]="spots[i]![0]" [style.top.%]="spots[i]![1]" [attr.aria-pressed]="i === at()" (click)="turn(i)">{{ one.name }}</button>
+          <button type="button" [style.left.%]="spots[i]![0]" [style.top.%]="spots[i]![1]" [attr.aria-pressed]="i === at()" (click)="at.set(i)">{{ one.name }}</button>
         }
       </div>
     </section>
@@ -170,10 +171,11 @@ const HARD = [
         }
       </div>
       @for (view of [views[shown()]!]; track view.file) {
-        <picture>
-          <source media="(prefers-color-scheme: dark)" [attr.srcset]="'pictures/navigator-' + view.file + '-dark.webp'" />
-          <img [src]="'pictures/navigator-' + view.file + '-light.webp'" width="2006" height="1224" loading="lazy" [alt]="view.says" />
-        </picture>
+        <div class="shot">
+          @for (mode of ['light', 'dark']; track mode) {
+            <img [class]="'by-' + mode" [src]="'pictures/navigator-' + view.file + '-' + mode + '.webp'" width="2006" height="1224" loading="lazy" [alt]="view.says" />
+          }
+        </div>
       }
     </section>
 
@@ -261,7 +263,6 @@ export class Home {
     return [50 + 42.5 * Math.sin(angle), 50 - 42.5 * Math.cos(angle)] as const;
   });
   protected readonly at = signal(0);
-  protected readonly turned = signal(0);
   protected readonly shown = signal(0);
   protected readonly now = computed(() => ASKED[this.at()]!);
   private readonly system = signal<System | null>(null);
@@ -277,12 +278,5 @@ export class Home {
       'A database for SQL, documents, jobs over large data, search and caching. One program for Windows, Linux and Mac.',
     );
     afterNextRender(() => this.system.set(systemOf(navigator.userAgent)));
-  }
-
-  /** The needle takes the shorter way around. */
-  protected turn(to: number): void {
-    const angle = (to / ASKED.length) * 360;
-    this.turned.update((now) => now + ((((angle - now) % 360) + 540) % 360) - 180);
-    this.at.set(to);
   }
 }
