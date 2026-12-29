@@ -60,3 +60,6 @@ jobs:
           path: dist/website/browser
       - uses: actions/deploy-pages@v4
         id: online
+      # The website is online by now, whether this works or not.
+      - run: node tools/announce.ts
+        continue-on-error: true

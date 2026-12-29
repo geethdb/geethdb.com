@@ -89,11 +89,13 @@ function viewOf(view: View, aspect: number): Float32Array {
 
 export class Stage {
   private readonly gl: WebGL2RenderingContext;
+  private readonly canvas: HTMLCanvasElement;
   private readonly shapes = new Map<string, WebGLBuffer>();
   private readonly places: Record<string, WebGLUniformLocation | null> = {};
 
   /** Fails if this browser or computer has no WebGL. The page is complete without the film. */
-  constructor(private readonly canvas: HTMLCanvasElement) {
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, stencil: true, powerPreference: 'low-power' });
     if (!gl) throw new Error('no WebGL');
     this.gl = gl;
@@ -158,8 +160,8 @@ export class Stage {
     const [a, b] = [VIEWS[from.shape]!, VIEWS[to.shape]!];
     const eased = way * way * (3 - 2 * way);
     const aspect = width / height;
-    // On a narrow screen, the shape is above the text instead of beside it.
-    const isNarrow = aspect < 1;
+    // On an upright screen, the shape is above the text instead of beside it, as in styles.css.
+    const isNarrow = aspect < 1 || innerWidth <= innerHeight;
     const wide = isNarrow ? Math.max(1, 0.82 / aspect) * 1.12 : Math.max(1, 1.45 / aspect);
     const view: View = {
       far: mix(a.far, b.far, eased) * wide,

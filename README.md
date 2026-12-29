@@ -16,16 +16,40 @@ npm run build      # the finished website in dist/website/browser
 npm test           # looks at it in Edge or Chrome
 ```
 
-The sea charts in `public/pictures` are drawn by `python tools/chart.py`. The pictures `navigator-*.webp` show geeth
-navigator with made-up orders. All of them are kept here, so the website can be built without Python.
+The pictures `navigator-*.webp` show geeth navigator with made-up orders. All pictures are kept here, so the website can
+be built without making them again.
 
 ## The look
 
 Colors, shapes, typefaces and the panel at the top come from Geeth Theme (`@geeth.io/theme`): one import in
-`src/main.ts`
-and the tag `<geeth-theme>` in `src/app/app.ts`. The website starts with the theme Fathomchart, which was made for it.
-`src/theme.scss` says what is taken from the library. `src/styles.css` holds what only this website has: the chart, the
-compass, the harbor and the layout of the pages. It works out all colors from the chosen palette.
+`src/main.ts` and the tag `<geeth-theme>` in `src/app/app.ts`. The website starts with the theme Kickblock. `src/theme.scss`
+says what is taken from the library, and `src/styles.css` holds what only this website has. It works out all colors from
+the chosen palette.
+
+The film is in `src/app/film`: 2,800 tiles, each a record, that take another shape while somebody scrolls.
+
+- `shapes.ts` has the shapes, and from where each is looked at.
+- `stage.ts` draws them with WebGL, without a library.
+- `film.ts` follows the scrolling and the mouse. A page uses it with `gdFilm`, a canvas, and parts with `data-shape`.
+
+Without WebGL, the text is there without the film. For those who want less motion, the shapes change without moving.
+
+## The blog
+
+Each file in `posts` is a story, and its name becomes its address. It begins with these lines, and then its title:
+
+```
+---
+description: 70 to 160 characters, for search engines and the list
+date: 2026-12-29
+shape: a shape of the film
+field: hot, cool, deep, mild or plain
+---
+# The title
+```
+
+`node tools/share.ts` then draws its cover. The lists, the feed, the sitemap and everything for search engines follow by
+themselves. Only write what has been measured or can be looked up, and link to the guide.
 
 ## The docs
 
@@ -47,13 +71,19 @@ npm install --save-exact @geeth.io/theme@VERSION
 
 Every branch other than `main` is built and tested as well, but does not go online.
 
-## What search engines see
+## What search engines and AI assistants see
 
-- **Titles and descriptions** of the guides are in `src/app/guides/found.ts`, those of the other pages in the pages. A
-  new guide works without an entry: then both come from the overview of the docs.
-- **Everything else** comes by itself: `src/app/about.ts` gives each page its only address, its preview and its
-  structured data, and `npm run online` writes `sitemap.xml` and `robots.txt`.
-- **The preview picture** of links is made by `node tools/share.ts`, after a change of the logo or the name.
+- **Titles and descriptions** of the guides are in `src/app/guides/found.ts`, those of the stories in `posts`, those of
+  the other pages in the pages. A new guide works without an entry: then both come from the overview of the docs.
+- **Structured data**, the only address of each page and its preview come from `src/app/about.ts`.
+- **`npm run online`** writes `sitemap.xml`, `robots.txt`, `feed.xml`, and for AI assistants every guide and story as
+  Markdown beside its page, a list of them (`llms.txt`) and all in one file (`llms-full.txt`).
+- **`tools/announce.ts`** tells Bing and others about the pages after each publishing (IndexNow). It only works once the
+  website has a domain of its own.
+- **The preview pictures** of links are made by `node tools/share.ts`, after a change of the logo, the name or a story.
+
+Search engines and assistants only look for `robots.txt` and `llms.txt` at the root of a domain, so these count once
+geethdb.com leads here. Whether a page is shown is up to them.
 
 Tell Google about the website in the [Search Console](https://search.google.com/search-console): add the domain, and
 under Sitemaps the address of `sitemap.xml`.

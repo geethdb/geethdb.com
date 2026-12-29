@@ -140,7 +140,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .film .double { padding: 0; min-height: 0; }
 .film .opening { min-height: 135svh; }
 .say {
-  position: sticky; top: var(--bar); z-index: 2; display: grid; align-content: center; gap: 1.5rem; width: min(100%, 44vw, 38rem);
+  position: sticky; top: var(--bar); z-index: 2; display: grid; align-content: center; gap: 1.5rem; width: min(100%, 40vw, 36rem);
   min-height: calc(100svh - var(--bar)); padding-block: 2rem;
 }
 .opening .say { width: min(100%, 52vw, 50rem); gap: 1.75rem; }
@@ -148,6 +148,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .asked { overflow: hidden; border-radius: var(--round-big); background: var(--deep); }
 .deep .asked { outline: 1px solid var(--line); }
 .asked pre { border-radius: 0; }
+.asked code { font-size: clamp(0.8125rem, 1.02vw, 0.9375rem); }
 .asked .answer { background: color-mix(in oklab, var(--deep), #fff 9%); }
 .say dl { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem 2rem; }
 .say dt { font-weight: 700; }
@@ -338,7 +339,7 @@ article footer .next { grid-column: 2; text-align: end; }
   .film .step { background: inherit; }
   .film:not(.strip) .say { position: relative; top: 0; width: 100%; min-height: 50svh; align-content: start; margin: 0; padding: 1.5rem var(--gap) 4rem; background: inherit; }
   .film.still :is(section, .step) { padding-top: 0; }
-  .strip .say { width: 100%; padding-top: 17rem; padding-bottom: 2.5rem; min-height: 0; }
+  .strip .say { width: 100%; padding-top: 20rem; padding-bottom: 2.5rem; min-height: 0; }
   .strip.still .say { padding-top: 3rem; }
 }
 @media (max-width: 44rem) {

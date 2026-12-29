@@ -18,7 +18,7 @@ const ASKED = [
     name: 'SQL',
     title: 'Line them up as a table.',
     shape: 'table',
-    side: 0.44,
+    side: 0.5,
     field: 'plain',
     guide: 'queries',
     language: 'sql',
@@ -37,7 +37,7 @@ Grace       1  12.25`,
     name: 'Documents',
     title: 'Or fold them into documents.',
     shape: 'documents',
-    side: -0.44,
+    side: -0.5,
     field: 'cool',
     guide: 'queries',
     language: 'js',
@@ -51,7 +51,7 @@ Grace       1  12.25`,
     name: 'Jobs',
     title: 'Pile up all of them at once.',
     shape: 'bars',
-    side: 0.44,
+    side: 0.5,
     field: 'deep',
     guide: 'jobs',
     language: 'sql',
@@ -69,7 +69,7 @@ Bergen  61.90`,
     name: 'Search',
     title: 'Or let the alike drift together.',
     shape: 'likeness',
-    side: -0.44,
+    side: -0.5,
     field: 'mild',
     guide: 'search',
     language: 'sql',
@@ -152,7 +152,7 @@ const HARD = [
           </div>
         </div>
       </section>
-      <section class="deep right" data-shape="groups" data-side="-0.44">
+      <section class="deep right" data-shape="groups" data-side="-0.48">
         <div class="say">
           <h2>Outgrow one computer.</h2>
           <p class="lead">A cluster spreads the data over more groups of servers. Queries, joins and indexes work across all of them, and your
@@ -160,7 +160,7 @@ const HARD = [
           <p class="more"><a routerLink="/docs/cluster">Clusters</a></p>
         </div>
       </section>
-      <section class="cool" data-shape="noise" data-side="0.44">
+      <section class="cool" data-shape="noise" data-side="0.48">
         <div class="say">
           <h2>To anyone else, noise.</h2>
           <p class="lead">A new database is encrypted from the start.</p>

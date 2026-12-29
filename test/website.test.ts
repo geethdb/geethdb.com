@@ -14,8 +14,10 @@ import { PALETTES, THEMES } from '@geeth.io/theme';
 import { lookTokens, themeTokens } from '../node_modules/@geeth.io/theme/js/color.js';
 import { find } from '../src/app/find.ts';
 import type { Part } from '../src/app/find.ts';
+import { COUNT, NUMBERS, SHAPES, VIEWS } from '../src/app/film/shapes.ts';
 import { FOUND } from '../src/app/guides/found.ts';
 import { highlight } from '../src/app/highlight.ts';
+import { POSTS } from '../src/app/posts/made/index.ts';
 import { systemOf } from '../src/app/release.ts';
 import { convert, partsOf } from '../tools/markdown.ts';
 import { BROWSER, startBrowser } from './browser.ts';
@@ -24,7 +26,7 @@ const site = join(import.meta.dirname, '..', 'dist', 'website', 'browser');
 // The folder in which the website will be, such as /geethdb.com/. tools/online.ts sets it.
 const base = /<base href="([^"]+)"/.exec(readFileSync(join(site, 'index.html'), 'utf8'))![1]!;
 const TYPES: Record<string, string> = {
-  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff': 'font/woff', '.woff2': 'font/woff2',
+  '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.xml': 'text/xml', '.md': 'text/markdown', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 const pages = readdirSync(site, { recursive: true, encoding: 'utf8' })
   .filter((file) => /(^|[\\/])index\.html$/.test(file) && !file.startsWith('404'))
@@ -85,7 +87,7 @@ test('search engines find every page, and each has a title and an address of its
     const [picture] = all(/<meta property="og:image" content="([^"]*)"/g);
     assert.ok(picture!.startsWith(root) && existsSync(join(site, picture!.slice(root.length))), picture);
     const data = all(/<script id="data" type="application\/ld\+json">(.*?)<\/script>/gs);
-    assert.equal(data.length, page === '' || page.startsWith('docs/') ? 1 : 0, page);
+    assert.equal(data.length, page === '' || page.startsWith('blog') || page.startsWith('docs/') || page === 'company' ? 1 : 0, page);
     for (const one of data) assert.ok(JSON.parse(one)['@graph'].every((part: { url?: string }) => !part.url || part.url === address), page);
   }
   const map = [...readFileSync(join(site, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
@@ -98,6 +100,47 @@ test('titles and descriptions fit into the results of a search engine', () => {
   for (const [name, [title, description]] of Object.entries(FOUND)) {
     assert.ok(title.length <= 50 && description.length >= 70 && description.length <= 160, name);
   }
+  for (const page of pages.filter((one) => !one.startsWith('docs/'))) {
+    const html = readFileSync(join(site, page, 'index.html'), 'utf8');
+    const [title, text] = [/<title>([^<]+)</.exec(html)![1]!, /<meta name="description" content="([^"]+)"/.exec(html)![1]!];
+    assert.ok(title.length <= 65 && text.length >= 70 && text.length <= 160, `${page}: ${title.length}, ${text.length}`);
+  }
+});
+
+test('AI assistants and feed readers get every guide and story as text', () => {
+  const read = (file: string) => readFileSync(join(site, file), 'utf8');
+  const root = /data-site="([^"]+)"/.exec(read('index.html'))![1]!;
+  const texts = pages.filter((page) => /^(docs|blog)\/./.test(page));
+  assert.ok(texts.length > 25);
+  const [list, whole, feed, robots] = [read('llms.txt'), read('llms-full.txt'), read('feed.xml'), read('robots.txt')];
+  for (const page of texts) {
+    assert.ok(read(`${page}/index.html`).includes(`<link rel="alternate" type="text/markdown" href="${root}${page}.md">`), page);
+    assert.match(read(`${page}.md`), /^# /);
+    assert.ok(list.includes(`(${root}${page}.md)`) && whole.includes(`<!-- ${root}${page}/ -->`), page);
+  }
+  for (const post of POSTS) {
+    assert.ok(feed.includes(`<link href="${root}blog/${post.name}/"/>`), post.name);
+    assert.ok(existsSync(join(site, 'pictures', 'blog', `${post.name}.jpg`)), post.name);
+  }
+  // Every address of ours in these texts is there.
+  for (const text of [list, whole, feed]) {
+    for (const [, path] of text.matchAll(new RegExp(`(?<=[("])${root.replaceAll('.', '\\.')}([^)"#\\s]*)`, 'g'))) {
+      assert.ok(existsSync(join(site, path!)), `${path} is not there`);
+    }
+  }
+  assert.ok(!robots.includes('Disallow'));
+  for (const reader of ['GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'PerplexityBot', 'Googlebot', 'Google-Extended', 'Bingbot']) assert.ok(robots.includes(`User-agent: ${reader}\n`), reader);
+});
+
+test('every shape of the film has the same records, and all of them are somewhere', () => {
+  assert.deepEqual(Object.keys(VIEWS).toSorted(), Object.keys(SHAPES).toSorted());
+  for (const [name, make] of Object.entries(SHAPES)) {
+    const tiles = make();
+    assert.equal(tiles.length, COUNT, name);
+    assert.ok(tiles.every((tile) => tile.length === NUMBERS && tile.every(Number.isFinite) && [0, 1, 2, 3].includes(tile[7])), name);
+    assert.deepEqual(make(), tiles, `${name} is not the same every time`);
+  }
+  for (const post of POSTS) assert.ok(post.shape in SHAPES, post.name);
 });
 
 test('the licences of others come with the website', () => {
@@ -148,7 +191,7 @@ test('it knows which download somebody needs', () => {
   assert.equal(systemOf('Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X)'), null);
 });
 
-describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }, () => {
+describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge or Chrome here' }, () => {
   let server: Server;
   let address = '';
   let browser: Awaited<ReturnType<typeof startBrowser>>;
@@ -175,7 +218,7 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
           await page.until(`document.querySelectorAll('h1').length === 1`, 'one heading');
           await page.until(`[...document.images].every((i) => { i.loading = 'eager'; return i.complete && i.naturalWidth; })`, 'pictures');
           faults.push(...(await page.faults()).map((fault) => `${name || 'the first page'}: ${fault}`));
-          if (['', 'downloads', 'docs', 'docs/queries'].includes(name)) {
+          if (['', 'downloads', 'docs', 'docs/queries', 'blog', 'blog/how-to-crash-a-database', 'company'].includes(name)) {
             const high = await page.eval<number>('Math.min(document.documentElement.scrollHeight, 7000)');
             await page.send('Emulation.setDeviceMetricsOverride', { width, height: high, deviceScaleFactor: 1, mobile: false });
             await page.picture(`${name.replace('/', '-') || 'home'}-${size}-${theme}`);
@@ -193,14 +236,14 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.send('Emulation.setEmulatedMedia', { features });
     const color = (of: string, what = 'backgroundColor') => page.eval<string>(`getComputedStyle(document.querySelector('${of}')).${what}`);
     await page.go(address);
+    const before = [await color('.top'), await color('.hot')];
     await page.click('Geeth Theme');
     await page.sees('Color palettes', 'The theme’s own colors');
-    assert.deepEqual([await color('.top'), await color('.sea', 'filter')], ['rgb(5, 37, 54)', 'none']);
+    assert.deepEqual([await color('.top'), await color('.hot')], before);
     await page.fill('Search palettes', 'bordeaux gold');
     await page.click('Bordeaux Gold');
     await page.until(`document.documentElement.style.getPropertyValue('--g-page')`, 'other colors');
-    assert.notEqual(await color('.top'), 'rgb(5, 37, 54)');
-    assert.match(await color('.sea', 'filter'), /#sea/);
+    assert.notEqual(await color('.hot'), before[1]);
     await page.click('Dark');
     await page.until(`document.documentElement.dataset.mode === 'dark'`, 'dark mode');
     await page.click('Fonts');
@@ -214,7 +257,7 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.send('Page.addScriptToEvaluateOnNewDocument', {
       source: `document.addEventListener('DOMContentLoaded', () => { window.__first = [document.documentElement.dataset.mode, getComputedStyle(document.querySelector('.top')).backgroundColor]; })`,
     });
-    for (const name of ['', 'docs/queries']) {
+    for (const name of ['docs/queries', '']) {
       await page.go(address + name);
       assert.deepEqual(await page.eval('window.__first'), ['dark', await color('.top')]);
       await page.until(`document.querySelector('.g-theme-switch')`, 'the switch');
@@ -224,12 +267,12 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     }
     await page.click('Geeth Theme');
     await page.click('Reset');
-    await page.until(`!document.documentElement.style.getPropertyValue('--g-page')`, 'the chart');
+    await page.until(`!document.documentElement.style.getPropertyValue('--g-page')`, 'its own colors');
     await page.click('Themes');
     const stars = `[...document.querySelectorAll('[data-set-theme]')].map((card) => !!card.querySelector('[aria-label="Default"]'))`;
     assert.deepEqual(await page.eval(`${stars}.flatMap((has, n) => has ? [n] : [])`), [0]);
-    assert.equal(await page.eval(`document.querySelector('[data-set-theme]').dataset.setTheme`), 'fathomchart');
-    assert.equal(await color('.top'), 'rgb(5, 37, 54)');
+    assert.equal(await page.eval(`document.querySelector('[data-set-theme]').dataset.setTheme`), 'kickblock');
+    assert.deepEqual([await color('.top'), await color('.hot')], before);
     assert.deepEqual(page.problems, []);
   });
 
@@ -237,11 +280,11 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     const page = await browser.page();
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
     const looks = [
-      ...PALETTES.map((one, n) => ({ palette: one.id, theme: THEMES[0]!.id, mode: n % 2 ? 'dark' : 'light' })),
+      ...PALETTES.map((one, n) => ({ palette: one.id, theme: 'kickblock', mode: n % 2 ? 'dark' : 'light' })),
       ...THEMES.map((one, n) => ({ palette: '', theme: one.id, mode: n % 2 ? 'dark' : 'light' })),
     ] as const;
     const faults: string[] = [];
-    for (const name of ['', 'downloads', 'docs/queries']) {
+    for (const name of ['', 'downloads', 'docs/queries', 'company', 'blog/how-to-crash-a-database']) {
       await page.go(address + name);
       await page.until(`document.querySelector('.g-theme-switch')`, 'the switch');
       for (const look of name ? looks.filter((_, n) => n % 9 === 0) : looks) {
@@ -260,58 +303,72 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     assert.deepEqual(faults, []);
   });
 
-  test('the needle follows the mouse and comes back', async () => {
+  test('the film follows the scrolling and the mouse, and stands still for those who want that', async () => {
     const page = await browser.page();
+    // Tells what was drawn: how often, how much of the canvas it covers, and from which side the records are seen.
+    await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `{
+      const film = window.__film = { count: 0, way: 0, turn: 0, covered: 0, look: false };
+      const gl = WebGL2RenderingContext.prototype;
+      const { drawArraysInstanced, uniform1f, uniformMatrix4fv } = gl;
+      gl.uniformMatrix4fv = function (place, flip, m) { film.turn = Math.atan2(m[8], m[0]); uniformMatrix4fv.call(this, place, flip, m); };
+      gl.drawArraysInstanced = function (...all) {
+        drawArraysInstanced.apply(this, all);
+        film.count++;
+        if (!film.look) return;
+        const [w, h] = [this.drawingBufferWidth, this.drawingBufferHeight];
+        const dots = new Uint8Array(w * h * 4);
+        this.readPixels(0, 0, w, h, this.RGBA, this.UNSIGNED_BYTE, dots);
+        let covered = 0;
+        for (let i = 3; i < dots.length; i += 4) if (dots[i] === 255) covered++;
+        film.covered = covered / w / h;
+      };
+    }` });
     await page.send('Emulation.setDeviceMetricsOverride', { width: 1360, height: 860, deviceScaleFactor: 1, mobile: false });
-    const angle = `(() => { const m = new DOMMatrix(getComputedStyle(document.querySelectorAll('.turns')[1]).transform); return (Math.atan2(m.b, m.a) * 180 / Math.PI + 360) % 360; })()`;
-    const points = (to: number, what: string) => page.until(`Math.abs(((${angle} - ${to}) % 360 + 540) % 360 - 180) < 2`, what);
-    const move = (x: number, y: number) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
     await page.go(address);
-    await page.until(`document.querySelector('.compass.live')`, 'a compass that follows');
-    const { x, y } = await page.eval<{ x: number; y: number }>(
-      `(() => { const r = document.querySelector('.compass').getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; })()`,
-    );
-    await move(x - 150, y);
-    await points(270, 'the needle to the left');
-    await move(x + 60, y + 60);
-    await points(135, 'the needle to the lower right');
-    // The mouse stays still, so the needle goes back to SQL, which was chosen.
-    await points(0, 'the needle at the top');
-    await page.click('Jobs');
-    await points(144, 'the needle at the jobs');
-    await move(20, y);
-    await points(270, 'the needle to the left again');
-    await points(144, 'the needle at what was chosen');
+    // Without WebGL, the text is there and nothing else.
+    if (await page.until<string>(`document.querySelector('.film.still') ? 'still' : document.querySelector('.film.playing') && 'playing'`, 'the film') === 'still') {
+      await page.sees('One database for every way you ask');
+      return;
+    }
+    const drawn = async (what: string) => {
+      await page.eval('Object.assign(__film, { covered: 0, look: true })');
+      const covered = await page.until<number>('__film.covered', what);
+      await page.eval('__film.look = false');
+      assert.ok(covered > 0.02 && covered < 0.8, `${what}: ${covered}`);
+      return covered;
+    };
+    const first = await drawn('the drum');
+    const move = (x: number) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 430 });
+    const turned = async (x: number) => {
+      await move(x);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      return page.eval<number>('__film.turn');
+    };
+    const [left, right] = [await turned(5), await turned(1355)];
+    assert.ok(Math.abs(left - right) > 0.2, `${left} and ${right}`);
+    for (const shape of ['table', 'copies', 'noise']) {
+      await page.eval(`document.querySelector('[data-shape=${shape}]').scrollIntoView({ behavior: 'instant' })`);
+      await new Promise((resolve) => setTimeout(resolve, 900));
+      assert.notEqual(await drawn(shape), first);
+    }
 
     await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-    await page.until(`!document.querySelector('.compass.live')`, 'less motion');
-    await move(x - 150, y);
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const count = await page.eval<number>('__film.count');
+    await move(20);
     await new Promise((resolve) => setTimeout(resolve, 400));
-    await points(144, 'the needle where it was');
-    await page.click('Documents');
-    await points(72, 'the needle at the documents');
+    assert.equal(await page.eval('__film.count'), count, 'it goes on');
+    await page.eval(`document.querySelector('[data-shape=bars]').scrollIntoView({ behavior: 'instant' })`);
+    await page.until(`__film.count > ${count}`, 'the bars');
     assert.deepEqual(page.problems, []);
   });
 
   test('somebody finds the download, a guide and a place in it', async () => {
     const page = await browser.page();
     await page.go(address);
-    await page.click('Documents');
-    await page.sees('{item: "Compass", total: 64.50}');
     const system = systemOf(await page.eval('navigator.userAgent'))!;
-    // The needle goes the shorter way around, and the picture and the servers answer to clicks as well.
     await page.click('Performance');
     await page.until(`document.querySelector('.look img').src.includes('performance')`, 'the picture');
-    await page.click('Server 1, the primary');
-    await page.sees('Server 1 is off. Within one to two seconds, the others choose a new primary.');
-    await page.sees('Server 2 has taken over. Every confirmed change is still there.');
-    await page.click('Server 2, the primary');
-    await page.sees('Only one of three is left.');
-    await page.click('Server 1');
-    await page.sees('Server 1 is the primary now.');
-    await page.click('Three groups of three');
-    await page.click('Server B3');
-    await page.sees('Server B3 is off. Two of three are enough, so everything goes on.');
     await page.click('All downloads');
     await page.sees('Download geethdb', 'geethdb-linux-arm64.tar.gz');
     assert.equal(await page.eval(`document.querySelector('.downloads tr.yours a').href.includes('${system}')`), true);
@@ -329,6 +386,12 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.click('below');
     await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top - 88) < 5`, 'the place');
     await page.until(`document.querySelector('.places a.here')?.textContent.trim() === 'Saving'`, 'the place in the list');
+    await page.click('Blog');
+    await page.click('Three servers, and no arbiter');
+    await page.until(`location.pathname === '${base}blog/three-servers-and-no-arbiter/' && document.querySelector('h1').textContent.startsWith('Three servers')`, 'the story');
+    assert.equal(await page.eval(`JSON.parse(document.getElementById('data').textContent)['@graph'][0]['@type']`), 'BlogPosting');
+    await page.click('Company');
+    await page.sees('Geeth LLC', 'Geeth Design', 'geeth.world', 'GEETH Consulting');
     await page.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }))`);
     await page.sees('Try “backup”');
     await page.fill('Search the docs', 'sign in password');
@@ -338,7 +401,7 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
       && Math.abs(document.getElementById('sign-in-with-a-password').getBoundingClientRect().top - 88) < 5`, 'what was found');
     assert.equal(await page.eval(`document.querySelector('dialog').open`), false);
     await page.go(`${address}nowhere/else`);
-    await page.sees('This page is not on the chart');
+    await page.sees('There is no record with this key');
     await page.until(`document.querySelector('meta[name=robots]')?.content === 'noindex'`, 'nothing for search engines');
     assert.deepEqual(page.problems.filter((p) => !p.includes('404')), []);
   });

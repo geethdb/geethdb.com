@@ -179,12 +179,12 @@ export const SHAPES: Record<string, () => Tile[]> = {
 export type View = { far: number; turn: number; tilt: number; middle: number; ground: number; shade: number };
 export const VIEWS: Record<keyof typeof SHAPES, View> = {
   drum: { far: 11.5, turn: 0.35, tilt: 0.42, middle: 0, ground: -1.6, shade: 0.2 },
-  table: { far: 13.5, turn: -0.5, tilt: 0.72, middle: 0, ground: -0.35, shade: 0.16 },
-  documents: { far: 14.5, turn: 0.7, tilt: 0.6, middle: 0.3, ground: -0.4, shade: 0.2 },
+  table: { far: 18.5, turn: -0.5, tilt: 0.72, middle: 0, ground: -0.35, shade: 0.16 },
+  documents: { far: 19.5, turn: 0.7, tilt: 0.6, middle: 0.3, ground: -0.4, shade: 0.2 },
   bars: { far: 14, turn: -0.42, tilt: 0.3, middle: 1.7, ground: 0, shade: 0.3 },
-  likeness: { far: 11.5, turn: 0.3, tilt: 0.12, middle: 0, ground: -3.4, shade: 0 },
+  likeness: { far: 16.5, turn: 0.3, tilt: 0.12, middle: 0, ground: -3.4, shade: 0 },
   copies: { far: 12.5, turn: -0.25, tilt: 0.5, middle: 0, ground: -0.95, shade: 0.16 },
   failed: { far: 12, turn: 0.35, tilt: 0.55, middle: -0.1, ground: -0.95, shade: 0.16 },
-  groups: { far: 14.5, turn: 0.9, tilt: 0.62, middle: 0, ground: -0.65, shade: 0.3 },
+  groups: { far: 15.5, turn: 0.9, tilt: 0.62, middle: 0, ground: -0.65, shade: 0.3 },
   noise: { far: 11, turn: 0.65, tilt: 0.45, middle: 0, ground: -1.65, shade: 0.22 },
 };
