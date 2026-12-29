@@ -3,12 +3,11 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Finder, SearchButton } from './parts/finder.ts';
-import { Sea } from './parts/sea.ts';
 import { GITHUB } from './release.ts';
 
 @Component({
   selector: 'gd-root',
-  imports: [Finder, RouterLink, RouterLinkActive, RouterOutlet, Sea, SearchButton],
+  imports: [Finder, RouterLink, RouterLinkActive, RouterOutlet, SearchButton],
   schemas: [CUSTOM_ELEMENTS_SCHEMA], // <geeth-theme> comes from Geeth Theme
   template: `
     <button class="skip" type="button" (click)="skip()">Skip to the text</button>
@@ -23,25 +22,36 @@ import { GITHUB } from './release.ts';
       <gd-search-button />
       <nav aria-label="Pages">
         <a routerLink="/docs" routerLinkActive="here" ariaCurrentWhenActive="page">Docs</a>
+        <a routerLink="/blog" routerLinkActive="here" ariaCurrentWhenActive="page">Blog</a>
         <a routerLink="/downloads" routerLinkActive="here" ariaCurrentWhenActive="page">Downloads</a>
-        <a class="far" [href]="github">GitHub</a>
+        <a routerLink="/company" routerLinkActive="here" ariaCurrentWhenActive="page">Company</a>
       </nav>
-      <geeth-theme theme="fathomchart" font-folder="typefaces/"></geeth-theme>
+      <geeth-theme theme="kickblock" font-folder="typefaces/"></geeth-theme>
     </header>
     <main id="text" tabindex="-1"><router-outlet /></main>
     <footer class="bottom">
-      <p>geethdb, a database for SQL, documents, jobs and search.<br />© 2026 Geeth LLC. All rights reserved.</p>
-      <nav aria-label="More">
+      <p class="big">geethdb</p>
+      <nav aria-label="geethdb">
         <a routerLink="/docs/getting-started">Getting started</a>
         <a routerLink="/docs">Docs</a>
         <a routerLink="/downloads">Downloads</a>
+        <a routerLink="/docs/benchmarks">Benchmarks</a>
         <a routerLink="/docs/security">Security</a>
-        <a href="licences.txt">Licences</a>
-        <a [href]="github + '/issues'">Report a problem</a>
       </nav>
+      <nav aria-label="More">
+        <a routerLink="/blog">Blog</a>
+        <a routerLink="/company">Company</a>
+        <a [href]="github">GitHub</a>
+        <a [href]="github + '/issues'">Report a problem</a>
+        <a href="licences.txt">Licences</a>
+      </nav>
+      <nav aria-label="Also from Geeth">
+        <a href="https://geeth-design.github.io/geeth.design/">Geeth Design</a>
+        <a href="https://geeth.world/">geeth.world</a>
+      </nav>
+      <p class="whose">© 2026 Geeth LLC. All rights reserved.</p>
     </footer>
     <gd-finder />
-    <gd-sea />
   `,
 })
 export class App {

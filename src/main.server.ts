@@ -6,6 +6,7 @@ import { provideServerRendering, RenderMode, withRoutes } from '@angular/ssr';
 import { App } from './app/app.ts';
 import { CONFIG } from './app/config.ts';
 import { GUIDES } from './app/guides/made/index.ts';
+import { TEXTS } from './app/posts/made/index.ts';
 
 // Every page is made once, when the website is built. No server runs behind it.
 const server = provideServerRendering(
@@ -14,6 +15,11 @@ const server = provideServerRendering(
       path: 'docs/:guide',
       renderMode: RenderMode.Prerender,
       getPrerenderParams: async () => Object.keys(GUIDES).map((guide) => ({ guide })),
+    },
+    {
+      path: 'blog/:post',
+      renderMode: RenderMode.Prerender,
+      getPrerenderParams: async () => Object.keys(TEXTS).map((post) => ({ post })),
     },
     { path: '**', renderMode: RenderMode.Prerender },
   ]),

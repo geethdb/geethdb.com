@@ -7,9 +7,9 @@ import { About } from '../about.ts';
   selector: 'gd-missing',
   imports: [RouterLink],
   template: `
-    <section class="plain">
-      <h1>This page is not on the chart</h1>
-      <p>The address may have changed. The <a routerLink="/docs">docs</a> and the
+    <section class="page">
+      <h1>There is no record with this key</h1>
+      <p>The address may have changed. The <a routerLink="/docs">docs</a>, the <a routerLink="/blog">blog</a> and the
         <a routerLink="/downloads">downloads</a> are still where they were.</p>
     </section>
   `,

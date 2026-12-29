@@ -2,22 +2,25 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 import { About } from '../about.ts';
+import { Film } from '../film/film.ts';
 import { GROUPS } from '../guides/made/index.ts';
 import { SearchButton } from '../parts/finder.ts';
 
 @Component({
   selector: 'gd-guides',
-  imports: [RouterLink, SearchButton],
+  imports: [Film, RouterLink, SearchButton],
   template: `
-    <section class="strip">
-      <img class="sea" src="pictures/strip.webp" width="2560" height="560" alt="" />
-      <div>
-        <h1>Docs</h1>
-        <p class="lead">New here? <a routerLink="/docs/getting-started">Getting started</a> leads from the download to the
-          first questions.</p>
-        <gd-search-button />
-      </div>
-    </section>
+    <div class="film strip" gdFilm>
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+      <section class="deep" data-shape="likeness" data-side="0.5">
+        <div class="say">
+          <h1>Docs</h1>
+          <p class="lead">New here? <a routerLink="/docs/getting-started">Getting started</a> leads from the download to the
+            first questions.</p>
+          <gd-search-button />
+        </div>
+      </section>
+    </div>
     <section class="shelves">
       @for (group of groups; track group.title) {
         <div>

@@ -2,6 +2,7 @@ import { afterNextRender, Component, computed, inject, signal } from '@angular/c
 import { RouterLink } from '@angular/router';
 
 import { About } from '../about.ts';
+import { Film } from '../film/film.ts';
 import { Command } from '../parts/command.ts';
 import { DATE, DOWNLOADS, FULL_FOLDER, NAMES, READY, SUMS, systemOf, VERSION } from '../release.ts';
 import type { System } from '../release.ts';
@@ -35,17 +36,19 @@ cd geethdb-${VERSION}
 
 @Component({
   selector: 'gd-downloads',
-  imports: [Command, RouterLink],
+  imports: [Command, Film, RouterLink],
   template: `
-    <section class="strip">
-      <img class="sea" src="pictures/strip.webp" width="2560" height="560" alt="" />
-      <div>
-        <h1>Download geethdb</h1>
-        <p class="lead">Version {{ version }}{{ date ? ', ' + date : '' }}. One program with everything in it, geeth navigator too.
-          There is nothing else to install.</p>
-      </div>
-    </section>
-    <section class="plain downloads">
+    <div class="film strip" gdFilm>
+      <div class="stage" aria-hidden="true"><canvas></canvas></div>
+      <section class="hot" data-shape="drum" data-side="0.5">
+        <div class="say">
+          <h1>Download geethdb</h1>
+          <p class="lead">Version {{ version }}{{ date ? ', ' + date : '' }}. One program with everything in it, geeth navigator too.
+            There is nothing else to install.</p>
+        </div>
+      </section>
+    </div>
+    <section class="page downloads">
       @if (!ready) {
         <p class="notice" role="note"><strong>The program is not online yet.</strong> The files below are placeholders.</p>
       }

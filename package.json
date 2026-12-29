@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "release": "node tools/release.ts",
-    "guides": "node tools/guides.ts",
+    "guides": "node tools/guides.ts && node tools/posts.ts",
     "start": "npm run guides && ng serve",
     "build": "npm run guides && ng build && node tools/licences.ts",
     "online": "node tools/online.ts",

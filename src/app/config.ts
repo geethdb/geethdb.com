@@ -6,8 +6,10 @@ import type { ResolveFn, Routes } from '@angular/router';
 
 import { GUIDES } from './guides/made/index.ts';
 import type { Made } from './pages/guide.ts';
+import { TEXTS } from './posts/made/index.ts';
 
 const guide: ResolveFn<Made> = async (route) => (await GUIDES[route.params['guide']]!()).default;
+const html: ResolveFn<string> = async (route) => (await TEXTS[route.params['post']]!()).default;
 
 export const ROUTES: Routes = [
   { path: '', pathMatch: 'full', loadComponent: async () => (await import('./pages/home.ts')).Home },
@@ -19,6 +21,14 @@ export const ROUTES: Routes = [
     loadComponent: async () => (await import('./pages/guide.ts')).GuidePage,
     resolve: { guide },
   },
+  { path: 'blog', pathMatch: 'full', loadComponent: async () => (await import('./pages/blog.ts')).Blog },
+  {
+    path: 'blog/:post',
+    canMatch: [(_: unknown, parts: { path: string }[]) => parts[1]!.path in TEXTS],
+    loadComponent: async () => (await import('./pages/post.ts')).PostPage,
+    resolve: { html },
+  },
+  { path: 'company', loadComponent: async () => (await import('./pages/company.ts')).Company },
   { path: '404', loadComponent: async () => (await import('./pages/missing.ts')).Missing },
   { path: '**', loadComponent: async () => (await import('./pages/missing.ts')).Missing },
 ];

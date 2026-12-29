@@ -1,5 +1,5 @@
 // What the website takes from Geeth Theme: the colors, shapes and typefaces of every theme, the panel and its icons.
-// The website's own look is the theme Fathomchart. styles.css holds what only this website has.
+// The website starts with the theme Kickblock. styles.css holds what only this website has.
 @use '@geeth.io/theme/scss/config' with (
   $font-folder: '@geeth.io/theme/fonts/',
   $font-mono: ('Cascadia Mono', 'Cascadia Code', ui-monospace, 'SF Mono', Menlo, Consolas, 'DejaVu Sans Mono', monospace)

@@ -1,11 +1,11 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
-import { Router, RouterLink, RouterLinkActive } from '@angular/router';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 import { About, guideData } from '../about.ts';
 import { FOUND } from '../guides/found.ts';
 import { GROUPS } from '../guides/made/index.ts';
+import { Text } from '../parts/text.ts';
 import { GITHUB } from '../release.ts';
 
 export type Made = { title: string; html: string; headings: { id: string; text: string; level: number }[] };
@@ -14,7 +14,7 @@ const ALL = GROUPS.flatMap((group) => group.guides.map((guide) => ({ ...guide, g
 
 @Component({
   selector: 'gd-guide',
-  imports: [RouterLink, RouterLinkActive],
+  imports: [RouterLink, RouterLinkActive, Text],
   template: `
     <div class="reading">
       <nav class="shelf" aria-label="Docs">
@@ -42,7 +42,7 @@ const ALL = GROUPS.flatMap((group) => group.guides.map((guide) => ({ ...guide, g
             </ul>
           </details>
         }
-        <div class="text" [innerHTML]="html()" (click)="clicked($event)"></div>
+        <div class="text" [gdText]="guide().html"></div>
         <footer>
           <nav aria-label="Before and after this page">
             @if (before(); as one) { <a class="before" [routerLink]="['/docs', one.name]"><span>Before</span> {{ one.title }}</a> }
@@ -71,24 +71,20 @@ export class GuidePage {
   protected readonly groups = GROUPS;
   /** The heading above what is being read. */
   protected readonly place = signal('');
-  private readonly router = inject(Router);
   private readonly page = inject(DOCUMENT);
-  private readonly safe = inject(DomSanitizer);
 
   private readonly at = computed(() => ALL.findIndex((one) => one.title === this.guide().title));
   protected readonly here = computed(() => ALL[this.at()]);
   protected readonly before = computed(() => ALL[this.at() - 1]);
   protected readonly next = computed(() => ALL[this.at() + 1]);
   protected readonly source = computed(() => `${GITHUB}/blob/main/${this.here()?.name}.md`);
-  // Our own guides, which tools/markdown.ts has made safe.
-  protected readonly html = computed(() => this.safe.bypassSecurityTrustHtml(this.guide().html));
 
   constructor() {
     const [about, ends] = [inject(About), inject(DestroyRef)];
     effect(() => {
       const { name, title, about: says } = this.here()!;
       const [shown, text] = FOUND[name] ?? [title, `${title}: ${says}. From the docs of geethdb.`];
-      about.set(`${shown} · geethdb`, text, `docs/${name}/`, (site) => guideData(site, name, title, text));
+      about.set(`${shown} · geethdb`, text, `docs/${name}/`, { data: (site) => guideData(site, name, title, text) });
     });
     afterNextRender(() => {
       const window = this.page.defaultView!;
@@ -120,23 +116,5 @@ export class GuidePage {
     const list = this.page.querySelector('.places');
     const link = list?.querySelector<HTMLElement>(`a[href$="#${place}"]`);
     if (list && link) list.scrollTop = link.offsetTop - list.clientHeight / 2;
-  }
-
-  /** Links in the text go to other guides without loading the whole website again, and buttons copy the code beside them. */
-  protected clicked(event: MouseEvent): void {
-    const button = (event.target as Element).closest('button');
-    if (button) return void this.copy(button);
-    const link = (event.target as Element).closest('a');
-    if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-    if (!link.href.startsWith(this.page.baseURI)) return;
-    event.preventDefault();
-    void this.router.navigateByUrl(`/${link.href.slice(this.page.baseURI.length).replace(/\/(?=#|$)/, '')}`);
-  }
-
-  private async copy(button: HTMLButtonElement): Promise<void> {
-    const text = button.parentElement!.querySelector('code')!.textContent;
-    const isDone = await this.page.defaultView!.navigator.clipboard.writeText(text).then(() => true, () => false);
-    button.textContent = isDone ? 'Copied' : 'Select it instead';
-    setTimeout(() => (button.textContent = 'Copy'), 2000);
   }
 }
