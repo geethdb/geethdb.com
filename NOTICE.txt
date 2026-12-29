@@ -5,5 +5,5 @@ This website is the proprietary property of Geeth LLC: the code, the texts, the 
 No part of it may be copied, changed or passed on without written permission from Geeth LLC.
 
 The exceptions are the works of others that it uses. They belong to their makers and stay under their own open licences:
-the typeface B612 (SIL Open Font License, in the folder of its files) and the npm packages (all of them in
-licences.txt on the website).
+the typefaces (SIL Open Font License, each with its licence in the folder typefaces of the website) and the npm packages
+(all of them in licences.txt on the website). Geeth Theme, with its themes, palettes and icons, belongs to Geeth LLC.

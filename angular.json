@@ -20,7 +20,8 @@
             "tsConfig": "tsconfig.json",
             "assets": [
               { "glob": "**/*", "input": "public" },
-              { "glob": "*/{LICENSE,files/*}", "input": "node_modules/@geeth.io/theme/fonts", "output": "typefaces" }
+              { "glob": "*/{LICENSE,files/*}", "input": "node_modules/@geeth.io/theme/fonts", "output": "typefaces" },
+              { "glob": "head.js", "input": "node_modules/@geeth.io/theme/js", "output": "theme" }
             ],
             "styles": ["src/theme.scss", "src/styles.css"]
           },

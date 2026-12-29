@@ -17,8 +17,7 @@ const makers = readdirSync(join(site, 'typefaces')).map((name) => {
 });
 const parts = [
   read(root, 'NOTICE.txt'),
-  `The typeface B612 (SIL Open Font License 1.1)\n\n${read(root, 'src', 'fonts', 'OFL.txt')}`,
-  `The typefaces that visitors can choose (SIL Open Font License 1.1, as above)\n\n${makers.join('\n')}`,
+  `The typefaces (SIL Open Font License 1.1, with this text for B612)\n\n${makers.join('\n')}\n\n${read(site, 'typefaces', 'b612', 'LICENSE')}`,
   `The packages\n\n${read(root, 'dist', 'website', '3rdpartylicenses.txt')}`,
 ];
 writeFileSync(join(site, 'licences.txt'), parts.join(`\n\n${line}\n\n`) + '\n');

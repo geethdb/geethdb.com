@@ -1,15 +1,15 @@
 import { DOCUMENT, ViewportScroller } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { Finder, SearchButton } from './parts/finder.ts';
-import { Look } from './parts/look.ts';
 import { Sea } from './parts/sea.ts';
 import { GITHUB } from './release.ts';
 
 @Component({
   selector: 'gd-root',
-  imports: [Finder, Look, RouterLink, RouterLinkActive, RouterOutlet, Sea, SearchButton],
+  imports: [Finder, RouterLink, RouterLinkActive, RouterOutlet, Sea, SearchButton],
+  schemas: [CUSTOM_ELEMENTS_SCHEMA], // <geeth-theme> comes from Geeth Theme
   template: `
     <button class="skip" type="button" (click)="skip()">Skip to the text</button>
     <header class="top">
@@ -27,7 +27,7 @@ import { GITHUB } from './release.ts';
         <a routerLink="/downloads" routerLinkActive="here" ariaCurrentWhenActive="page">Downloads</a>
         <a class="far" [href]="github">GitHub</a>
       </nav>
-      <gd-look />
+      <geeth-theme theme="fathomchart" font-folder="typefaces/"></geeth-theme>
     </header>
     <main id="text" tabindex="-1"><router-outlet /></main>
     <footer class="bottom">

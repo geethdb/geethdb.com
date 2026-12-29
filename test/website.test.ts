@@ -158,11 +158,11 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     const color = (of: string, what = 'backgroundColor') => page.eval<string>(`getComputedStyle(document.querySelector('${of}')).${what}`);
     await page.go(address);
     await page.click('Geeth Theme');
-    await page.sees('Color palettes', 'Sea Chart');
+    await page.sees('Color palettes', 'The theme’s own colors');
     assert.deepEqual([await color('.top'), await color('.sea', 'filter')], ['rgb(5, 37, 54)', 'none']);
     await page.fill('Search palettes', 'bordeaux gold');
     await page.click('Bordeaux Gold');
-    await page.until(`!document.documentElement.hasAttribute('data-chart')`, 'other colors');
+    await page.until(`document.documentElement.style.getPropertyValue('--g-page')`, 'other colors');
     assert.notEqual(await color('.top'), 'rgb(5, 37, 54)');
     assert.match(await color('.sea', 'filter'), /#sea/);
     await page.click('Dark');
@@ -188,7 +188,11 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     }
     await page.click('Geeth Theme');
     await page.click('Reset');
-    await page.until(`document.documentElement.hasAttribute('data-chart')`, 'the chart');
+    await page.until(`!document.documentElement.style.getPropertyValue('--g-page')`, 'the chart');
+    await page.click('Themes');
+    const stars = `[...document.querySelectorAll('[data-set-theme]')].map((card) => !!card.querySelector('[aria-label="Default"]'))`;
+    assert.deepEqual(await page.eval(`${stars}.flatMap((has, n) => has ? [n] : [])`), [0]);
+    assert.equal(await page.eval(`document.querySelector('[data-set-theme]').dataset.setTheme`), 'fathomchart');
     assert.equal(await color('.top'), 'rgb(5, 37, 54)');
     assert.deepEqual(page.problems, []);
   });
@@ -210,7 +214,6 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
         await page.eval(`(() => {
           const root = document.documentElement;
           Object.assign(root.dataset, ${JSON.stringify({ theme: look.theme, mode: look.mode })});
-          root.toggleAttribute('data-chart', ${look.palette === 'sea-chart'});
           root.style.cssText = ${JSON.stringify(Object.entries(style!).map(([key, value]) => `${key}:${value}`).join(';'))};
         })()`);
         // The library makes text just readable enough, and whole numbers for its colors can cost a thousandth.

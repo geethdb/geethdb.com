@@ -1,10 +1,6 @@
 /* The colors, shapes and typefaces come from the theme that a visitor has chosen (--g-…, see theme.scss). The first visit
    shows the colors of the sea chart in public/pictures (tools/chart.py): deep blue, shallow green and sand, and the magenta
    that sailors draw on a chart. Parts that are always dark set color-scheme, which picks the dark colors. */
-@font-face { font-family: B612; src: url('./fonts/B612-Regular.woff') format('woff'); font-display: swap; }
-@font-face { font-family: B612; font-weight: 700; src: url('./fonts/B612-Bold.woff') format('woff'); font-display: swap; }
-@font-face { font-family: B612; font-style: italic; src: url('./fonts/B612-Italic.woff') format('woff'); font-display: swap; }
-
 :root {
   --abyss: oklch(from var(--g-banner) min(l, 0.25) min(c, 0.09) h);
   --sea-5: oklch(from var(--g-accent) 0.55 min(c, 0.15) h);
@@ -29,8 +25,10 @@
   --faint: light-dark(var(--g-muted), oklch(from var(--g-accent) 0.82 min(c, 0.035) h));
   --mark: light-dark(var(--signal), oklch(from var(--g-second) 0.8 min(c, 0.14) h));
   --link: light-dark(var(--g-link), oklch(from var(--g-accent) 0.85 min(c, 0.08) h));
+  --link-on-sand: light-dark(oklch(from var(--g-accent) min(l, 0.45) c h), oklch(from var(--g-accent) 0.85 min(c, 0.08) h));
   --button: light-dark(var(--g-accent), var(--shore));
   --on-button: light-dark(var(--g-on-accent), var(--abyss));
+  --code-edge: transparent;
   --text: light-dark(#17683f, #a5dcae);
   --number: var(--link);
   --body: var(--g-font);
@@ -51,15 +49,10 @@
   --page: var(--g-page);
   --water: var(--g-soft);
   --line: var(--g-line);
+  --code-edge: var(--g-field-line);
 }
-:root[data-theme='geeth'] {
-  --round: 6px;
-  --round-big: 12px;
-  --thick: 1px;
-  --sheet: 0 2px 3px rgb(3 24 36 / 0.22), 0 10px 22px rgb(3 24 36 / 0.2), 0 30px 60px rgb(3 24 36 / 0.22);
-}
-/* The chart in its own colors, as the pictures are drawn. */
-:root[data-chart] {
+/* The chart in its own colors, as the pictures are drawn. Another palette puts its colors on the page itself. */
+:root[data-theme='fathomchart']:not([style*='--g-page']) {
   --abyss: #052536;
   --sea-1: #093a52;
   --sea-2: #0b4763;
@@ -81,12 +74,14 @@
   --faint: light-dark(#3f606c, #a9c6cc);
   --mark: light-dark(#b0125f, #ff94c6);
   --link: light-dark(#0b5674, #97d8e2);
+  --link-on-sand: var(--link);
   --button: light-dark(#0b5674, #f4e6bf);
   --on-button: light-dark(#ffffff, #0a2532);
   --number: light-dark(#155391, #96d0f2);
+  --code-edge: transparent;
 }
-:root[data-chart]:not([data-mode]) { color-scheme: light dark; }
-:root:not([data-chart]) .sea { filter: url(#sea); }
+:root[data-theme='fathomchart']:not([data-mode]) { color-scheme: light dark; }
+:root:not([data-theme='fathomchart']) .sea, :root[style*='--g-page'] .sea { filter: url(#sea); }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 body { margin: 0; overflow-x: clip; }
@@ -105,7 +100,7 @@ img { max-width: 100%; }
 ::selection { background: var(--mark); color: var(--page); }
 code, pre { font-family: var(--mono); font-size: 0.875em; }
 :not(pre) > code { background: var(--water); padding: 0.1em 0.3em; border-radius: 4px; overflow-wrap: anywhere; }
-pre { overflow-x: auto; padding: 1.1rem 1.25rem; background: var(--abyss); color: var(--ink); color-scheme: dark; border-radius: min(var(--round-big), 8px); line-height: 1.6; tab-size: 4; }
+pre { box-shadow: inset 0 0 0 1px var(--code-edge); overflow-x: auto; padding: 1.1rem 1.25rem; background: var(--abyss); color: var(--ink); color-scheme: dark; border-radius: min(var(--round-big), 8px); line-height: 1.6; tab-size: 4; }
 pre code { font-size: 0.9375rem; }
 pre .word { color: var(--number); }
 pre .text { color: var(--text); }
@@ -147,7 +142,7 @@ thead th { font-weight: 600; color: var(--faint); }
 .top nav a.here { border-color: var(--mark); }
 .top gd-search-button { margin-left: auto; }
 /* The panel comes with the script, and nothing should move then. */
-gd-look { min-width: 12.6rem; font-size: 0.9375rem; }
+geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .top .g-theme-switch { width: 100%; background: transparent; color: inherit; border-color: var(--edge); white-space: nowrap; }
 .top .g-theme-dot { background: linear-gradient(135deg, var(--sea-5) 50%, var(--signal) 50%); }
 :root[data-mode='light'] .g-theme-panel { color-scheme: light; }
@@ -225,10 +220,10 @@ gd-home > .ask { padding-top: 0; padding-bottom: clamp(3.5rem, 7vw, 6rem); }
 .question pre { padding: 1.25rem 1.4rem; }
 .answer p { font: 700 1.0625rem var(--head); }
 .answer pre code { font-size: 1.0625rem; }
+.question pre, .answer pre { box-shadow: none; }
 .answer pre { background: none; color: var(--ink); color-scheme: inherit; padding: 0; border-radius: 0; line-height: 1.75; }
 
-gd-home > .look { background: var(--sand); padding-bottom: 0; overflow: hidden; }
-:root:not([data-chart]) .look { --link: light-dark(oklch(from var(--g-accent) min(l, 0.45) c h), oklch(from var(--g-accent) 0.85 min(c, 0.08) h)); }
+gd-home > .look { --link: var(--link-on-sand); background: var(--sand); padding-bottom: 0; overflow: hidden; }
 .look .intro { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1.5rem 4rem; }
 .look code { background: light-dark(color-mix(in oklab, var(--shore), white 55%), var(--page)); }
 .tabs, .kinds { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -424,7 +419,7 @@ article footer .next { grid-column: 2; text-align: end; }
   .top nav { order: 1; width: 100%; font-size: 0.9375rem; }
   .top .search { padding: 0.5rem; }
   .top .search span, .top .search kbd { display: none; }
-  gd-look { min-width: 6.6rem; }
+  geeth-theme { min-width: 6.6rem; }
   .downloads thead { display: none; }
   .downloads tbody tr { height: auto; display: grid; grid-template-columns: 1fr auto; padding: 0.9rem 0; border-bottom: 1px solid var(--line); }
   .downloads td, .downloads tbody th { border: 0; padding: 0.1rem 0; }
