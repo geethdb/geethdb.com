@@ -61,6 +61,11 @@ test('every link inside of the website leads somewhere', () => {
   assert.ok(count > 500, `only ${count} links`);
 });
 
+test('the licences of others come with the website', () => {
+  const text = readFileSync(join(site, 'licences.txt'), 'utf8');
+  for (const wanted of ['Geeth LLC', 'SIL OPEN FONT LICENSE', '@angular/core', 'rxjs']) assert.ok(text.includes(wanted), wanted);
+});
+
 test('the text of a guide becomes a page and nothing in it gets loose', () => {
   const made = convert(
     '# A *b*\n\nx <script> `a|<b>` [to](x.md)\n\n## Same\n\n## Same\n\n- one\n  more\n\n  ```sql\n  SELECT 1\n  ```\n- two\n\n| a | b |\n|---|---|\n| `x \\| y` | 2 |\n',

@@ -8,7 +8,7 @@
     "release": "node tools/release.ts",
     "guides": "node tools/guides.ts",
     "start": "npm run guides && ng serve",
-    "build": "npm run guides && ng build",
+    "build": "npm run guides && ng build && node tools/licences.ts",
     "online": "node tools/online.ts",
     "test": "node --test test/*.test.ts"
   },

@@ -34,6 +34,7 @@ import { GITHUB } from './release.ts';
         <a routerLink="/docs">Docs</a>
         <a routerLink="/downloads">Downloads</a>
         <a routerLink="/docs/security">Security</a>
+        <a href="licences.txt">Licences</a>
         <a [href]="github + '/issues'">Report a problem</a>
       </nav>
     </footer>
