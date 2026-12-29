@@ -15,9 +15,8 @@ import { GITHUB } from './release.ts';
     <header class="top">
       <a class="name" routerLink="/">
         <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
-          <circle class="ring" cx="16" cy="16" r="14.5" />
-          <path class="north" d="M16 3.5 19.4 16H12.6z" />
-          <path class="south" d="M16 28.5 12.6 16h6.8z" />
+          <path d="M26.6 8.4C25.4 5.4 21.2 3.6 16 3.6 9.4 3.6 4.4 6.4 4.4 9.8V22.2C4.4 25.6 9.4 28.4 16 28.4S27.6 25.6 27.6 22.2V17.6" fill="none" stroke="currentColor" stroke-width="4" />
+          <path class="north" d="M30.6 13.7V20.3L10.6 17z" />
         </svg>
         geethdb
       </a>

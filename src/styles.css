@@ -147,9 +147,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .top .g-theme-dot { background: linear-gradient(135deg, var(--sea-5) 50%, var(--signal) 50%); }
 :root[data-mode='light'] .g-theme-panel { color-scheme: light; }
 .g-theme-panel code { padding: 0; background: none; }
-.ring { fill: var(--water); stroke: var(--shore); stroke-width: 2; }
 .north { fill: var(--mark); }
-.south { fill: var(--shore); }
 .search {
   display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.6rem 0.4rem 0.9rem; border: 1px solid var(--edge);
   border-radius: var(--round); background: var(--water); color: var(--faint); text-align: start;
