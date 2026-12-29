@@ -38,7 +38,7 @@ The tests run again with each of these faults, one at a time, and have to find i
 
 A simulated drive shows what we have thought of. The system between the program and the drive has ideas of its own. So we also take the power away from whole virtual computers, with a real Linux kernel and real file systems, ext4 and xfs, while geethdb writes.
 
-Their drive keeps what is written in a memory of its own until it is told to save it, as real drives do. A second computer writes down what geethdb had confirmed. After 264 cuts, no confirmed change was missing.
+Their drive keeps what is written in a memory of its own until it is told to save it, as real drives do. A second computer writes down what geethdb had confirmed. After 240 cuts, no confirmed change was missing.
 
 To know that this test can fail, too, we let the drive lie: it says that everything is saved, and saves nothing. Then each cut has to be found out.
 

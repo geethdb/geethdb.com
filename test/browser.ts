@@ -100,6 +100,8 @@ export class Page extends Control {
     // Several pages are used at once, and each has to behave like the one in front.
     await page.send('Emulation.setFocusEmulationEnabled', { enabled: true });
     await page.send('Page.addScriptToEvaluateOnNewDocument', { source: HELPERS });
+    // SLOW=4 makes this computer like those of GitHub: slow, and without a graphics card.
+    if (process.env['SLOW']) await page.send('Emulation.setCPUThrottlingRate', { rate: Number(process.env['SLOW']) });
     return page;
   }
 
@@ -270,6 +272,7 @@ export async function startBrowser(): Promise<{ page: () => Promise<Page>; stop:
   // points at things precisely.
   const mouse = { primaryHoverType: 2, availableHoverTypes: 2, primaryPointerType: 4, availablePointerTypes: 4 };
   more.push(`--blink-settings=${Object.entries(mouse).map(([name, value]) => `${name}=${value}`).join(',')}`);
+  if (process.env['SLOW']) more.push('--use-angle=swiftshader', '--enable-unsafe-swiftshader');
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${folder}`, ...quiet, ...more];
   const browser = spawn(BROWSER!, [...args, 'about:blank'], { stdio: 'ignore' });
   const ended = new Promise((resolve) => browser.on('exit', resolve));

@@ -20,6 +20,8 @@ export class Film {
   private frame = 0;
   private isSeen = false;
   private isCalm = false;
+  /** Which of the last frames took too long: without a graphics card, the film would hold up the whole page. */
+  private late: boolean[] = [];
 
   constructor() {
     const ends = inject(DestroyRef);
@@ -49,7 +51,7 @@ export class Film {
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const dark = matchMedia('(prefers-color-scheme: dark)');
     const again = () => {
-      this.isCalm = calm.matches;
+      this.isCalm = calm.matches || this.root.classList.contains('slow');
       this.scenes = this.parts.map((part) => this.sceneOf(part));
       this.wake();
     };
@@ -110,9 +112,20 @@ export class Film {
     this.frame = requestAnimationFrame((now) => this.play(now));
   }
 
+  /** Nobody enjoys a film with a few pictures a second. Then the shapes only change with the scrolling. */
+  private look(milliseconds: number): void {
+    if (this.isCalm) return;
+    this.late.push(milliseconds > 45);
+    if (this.late.length > 16) this.late.shift();
+    if (this.late.length < 16 || this.late.filter(Boolean).length < 12) return;
+    this.root.classList.add('slow');
+    this.isCalm = true;
+  }
+
   private play(now: number): void {
     this.frame = 0;
     if (!this.stage || !this.isSeen || document.hidden) return;
+    this.look(now - this.last);
     const passed = Math.min(0.1, (now - this.last) / 1000);
     this.last = now;
     const wanted = this.isCalm ? Math.round(this.place()) : this.place();

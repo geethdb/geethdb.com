@@ -331,13 +331,16 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
       return;
     }
     const drawn = async (what: string) => {
-      await page.eval('Object.assign(__film, { covered: 0, look: true })');
+      await page.eval(`Object.assign(__film, { covered: 0, look: true }); dispatchEvent(new Event('scroll'))`);
       const covered = await page.until<number>('__film.covered', what);
       await page.eval('__film.look = false');
       assert.ok(covered > 0.02 && covered < 0.8, `${what}: ${covered}`);
       return covered;
     };
     const first = await drawn('the drum');
+    // Without a graphics card, the film soon stops moving by itself.
+    await new Promise((resolve) => setTimeout(resolve, 2500));
+    const isSlow = await page.eval<boolean>(`!!document.querySelector('.film.slow')`);
     const move = (x: number) => page.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y: 430 });
     const turned = async (x: number) => {
       await move(x);
@@ -345,7 +348,7 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
       return page.eval<number>('__film.turn');
     };
     const [left, right] = [await turned(5), await turned(1355)];
-    assert.ok(Math.abs(left - right) > 0.2, `${left} and ${right}`);
+    assert.ok(isSlow || Math.abs(left - right) > 0.2, `${left} and ${right}`);
     for (const shape of ['table', 'copies', 'noise']) {
       await page.eval(`document.querySelector('[data-shape=${shape}]').scrollIntoView({ behavior: 'instant' })`);
       await new Promise((resolve) => setTimeout(resolve, 900));
@@ -387,6 +390,8 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top - 88) < 5`, 'the place');
     await page.until(`document.querySelector('.places a.here')?.textContent.trim() === 'Saving'`, 'the place in the list');
     await page.click('Blog');
+    // The page begins at its top, and nobody can click before that.
+    await page.until(`document.title.startsWith('Blog') && scrollY === 0`, 'the blog');
     await page.click('Three servers, and no arbiter');
     await page.until(`location.pathname === '${base}blog/three-servers-and-no-arbiter/' && document.querySelector('h1').textContent.startsWith('Three servers')`, 'the story');
     assert.equal(await page.eval(`JSON.parse(document.getElementById('data').textContent)['@graph'][0]['@type']`), 'BlogPosting');
