@@ -266,6 +266,10 @@ export async function startBrowser(): Promise<{ page: () => Promise<Page>; stop:
   // Browsers slow down what is in the background, and here only one window can be in front.
   const awake = ['background-timer-throttling', 'renderer-backgrounding', 'backgrounding-occluded-windows'];
   more.push(...awake.map((name) => `--disable-${name}`));
+  // The builders of GitHub have no mouse, and pages look at that. The numbers are those of Chrome: it can hover, and
+  // points at things precisely.
+  const mouse = { primaryHoverType: 2, availableHoverTypes: 2, primaryPointerType: 4, availablePointerTypes: 4 };
+  more.push(`--blink-settings=${Object.entries(mouse).map(([name, value]) => `${name}=${value}`).join(',')}`);
   const args = ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${folder}`, ...quiet, ...more];
   const browser = spawn(BROWSER!, [...args, 'about:blank'], { stdio: 'ignore' });
   const ended = new Promise((resolve) => browser.on('exit', resolve));
