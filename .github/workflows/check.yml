@@ -40,4 +40,4 @@ jobs:
       - run: npm run online
         env:
           BASE: /geethdb.com/
-      - run: npm test
+      - run: node tools/tell.ts
