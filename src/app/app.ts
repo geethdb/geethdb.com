@@ -1,4 +1,4 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
@@ -43,6 +43,11 @@ import { GITHUB } from './release.ts';
 export class App {
   protected readonly github = GITHUB;
   private readonly page = inject(DOCUMENT);
+
+  constructor() {
+    // Headings that a link leads to stay below the bar at the top.
+    inject(ViewportScroller).setOffset([0, 88]);
+  }
 
   protected skip(): void {
     this.page.getElementById('text')?.focus();

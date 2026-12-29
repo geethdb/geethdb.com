@@ -173,14 +173,15 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.click('jobs');
     await page.until(`location.pathname === '${base}docs/jobs' && document.title.startsWith('Jobs')`, 'the guide on jobs');
     await page.click('below');
-    await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top) < 200`, 'the place');
+    await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top - 88) < 5`, 'the place');
     await page.until(`document.querySelector('.places a.here')?.textContent.trim() === 'Saving'`, 'the place in the list');
     await page.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }))`);
     await page.sees('Try “backup”');
     await page.fill('Search the docs', 'sign in password');
     await page.sees('Sign in with a password');
     await page.press('Enter');
-    await page.until(`location.pathname === '${base}docs/users' && location.hash === '#sign-in-with-a-password'`, 'what was found');
+    await page.until(`location.pathname === '${base}docs/users' && location.hash === '#sign-in-with-a-password'
+      && Math.abs(document.getElementById('sign-in-with-a-password').getBoundingClientRect().top - 88) < 5`, 'what was found');
     assert.equal(await page.eval(`document.querySelector('dialog').open`), false);
     await page.go(`${address}nowhere/else`);
     await page.sees('This page is not on the chart');
