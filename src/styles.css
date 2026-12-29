@@ -90,9 +90,7 @@ thead th { font-weight: 600; color: var(--faint); }
 .top nav a:hover { border-color: var(--edge); }
 .top nav a.here { border-color: var(--mark); }
 .top gd-search-button { margin-left: auto; }
-.ring { fill: var(--water); stroke: #f4e6bf; stroke-width: 2; }
 .north { fill: var(--mark); }
-.south { fill: #f4e6bf; }
 .search {
   display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0.4rem 0.6rem 0.4rem 0.9rem; border: 1px solid var(--edge);
   border-radius: 6px; background: var(--water); color: var(--faint); text-align: start;
