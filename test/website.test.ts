@@ -9,9 +9,11 @@ import type { AddressInfo } from 'node:net';
 import { extname, join } from 'node:path';
 import { after, before, describe, test } from 'node:test';
 
+import { find } from '../src/app/find.ts';
+import type { Part } from '../src/app/find.ts';
 import { highlight } from '../src/app/highlight.ts';
 import { systemOf } from '../src/app/release.ts';
-import { convert } from '../tools/markdown.ts';
+import { convert, partsOf } from '../tools/markdown.ts';
 import { BROWSER, startBrowser } from './browser.ts';
 
 const site = join(import.meta.dirname, '..', 'dist', 'website', 'browser');
@@ -68,10 +70,30 @@ test('the text of a guide becomes a page and nothing in it gets loose', () => {
   assert.deepEqual(made.headings.map((h) => h.id), ['same', 'same-1']);
   assert.ok(!made.html.includes('<script>'));
   assert.ok(made.html.includes('<code>a|&lt;b&gt;</code> <a href="docs/x.md">to</a>'), made.html);
-  assert.ok(made.html.includes('<li>one\nmore<pre tabindex="0"><code><span class="word">SELECT</span>'), made.html);
+  assert.ok(made.html.includes('<li>one\nmore<div class="code"><pre tabindex="0"><code><span class="word">SELECT</span>'), made.html);
   assert.ok(made.html.includes('<td><code>x | y</code></td><td>2</td>'), made.html);
   assert.throws(() => convert('# A\n\n<b>raw</b>', String), /not known/);
   assert.equal(highlight("a = '<x>'", 'sql'), "a = <span class=\"text\">'&lt;x&gt;'</span>");
+});
+
+test('the search finds the best part of a guide first', () => {
+  const guide = convert('# Backups\n\nCopies `a < b`.\n\n## Going back\n\nTo any moment.\n\n```\nrestore\n```\n\n### Keys & more\n\nMoments\n', String);
+  assert.deepEqual(partsOf(guide), [
+    { id: '', heading: '', text: 'Copies a < b.' },
+    { id: 'going-back', heading: 'Going back', text: 'To any moment. restore' },
+    { id: 'keys--more', heading: 'Keys & more', text: 'Moments' },
+  ]);
+  const parts: Part[] = [
+    ['queries', 'Queries', 'x', 'Sorting', 'Nothing about a backup, or about finding.'],
+    ['backups', 'Backups', '', '', 'Every change is saved.'],
+    ['users', 'Users', 'sign', 'Sign in', 'People sign in with a password.'],
+  ];
+  const places = (words: string) => find(parts, words).map((hit) => hit.guide);
+  assert.deepEqual(places('backup'), ['backups', 'queries']);
+  assert.deepEqual(places('  SIGN   in '), ['users']);
+  assert.deepEqual(places('in'), ['users'], 'the middle of a word does not count');
+  assert.deepEqual([places(''), places('sign backup'), places('(['), places('$x')], [[], [], [], []]);
+  assert.deepEqual(find(parts, 'in')[0]!.around.filter((one) => one.isHit).map((one) => one.text), ['in']);
 });
 
 test('it knows which download somebody needs', () => {
@@ -127,18 +149,39 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.click('Documents');
     await page.sees('{item: "Compass", total: 64.50}');
     const system = systemOf(await page.eval('navigator.userAgent'))!;
-    await page.click('All systems');
+    // The needle goes the shorter way around, and the picture and the servers answer to clicks as well.
+    await page.click('Performance');
+    await page.until(`document.querySelector('.look img').src.includes('performance')`, 'the picture');
+    await page.click('Server 1, the primary');
+    await page.sees('Server 1 is off. Within one to two seconds, the others choose a new primary.');
+    await page.sees('Server 2 has taken over. Every confirmed change is still there.');
+    await page.click('Server 2, the primary');
+    await page.sees('Only one of three is left.');
+    await page.click('Server 1');
+    await page.sees('Server 1 is the primary now.');
+    await page.click('Three groups of three');
+    await page.click('Server B3');
+    await page.sees('Server B3 is off. Two of three are enough, so everything goes on.');
+    await page.click('All downloads');
     await page.sees('Download geethdb', 'geethdb-linux-arm64.tar.gz');
     assert.equal(await page.eval(`document.querySelector('.downloads tr.yours a').href.includes('${system}')`), true);
     await page.click('Linux');
     await page.sees('tar -xzf geethdb-linux-x64.tar.gz');
-    await page.click('Guides');
+    await page.click('Docs');
     await page.click('Queries');
     await page.sees('geethdb takes SQL and document queries');
     await page.click('jobs');
     await page.until(`location.pathname === '${base}docs/jobs' && document.title.startsWith('Jobs')`, 'the guide on jobs');
     await page.click('below');
     await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top) < 200`, 'the place');
+    await page.until(`document.querySelector('.places a.here')?.textContent.trim() === 'Saving'`, 'the place in the list');
+    await page.eval(`document.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }))`);
+    await page.sees('Try “backup”');
+    await page.fill('Search the docs', 'sign in password');
+    await page.sees('Sign in with a password');
+    await page.press('Enter');
+    await page.until(`location.pathname === '${base}docs/users' && location.hash === '#sign-in-with-a-password'`, 'what was found');
+    assert.equal(await page.eval(`document.querySelector('dialog').open`), false);
     await page.go(`${address}nowhere/else`);
     await page.sees('This page is not on the chart');
     assert.deepEqual(page.problems.filter((p) => !p.includes('404')), []);

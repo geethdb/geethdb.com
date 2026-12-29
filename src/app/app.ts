@@ -2,11 +2,12 @@ import { DOCUMENT } from '@angular/common';
 import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { Finder, SearchButton } from './parts/finder.ts';
 import { GITHUB } from './release.ts';
 
 @Component({
   selector: 'gd-root',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [Finder, RouterLink, RouterLinkActive, RouterOutlet, SearchButton],
   template: `
     <button class="skip" type="button" (click)="skip()">Skip to the text</button>
     <header class="top">
@@ -18,8 +19,9 @@ import { GITHUB } from './release.ts';
         </svg>
         geethdb
       </a>
+      <gd-search-button />
       <nav aria-label="Pages">
-        <a routerLink="/docs" routerLinkActive="here" ariaCurrentWhenActive="page">Guides</a>
+        <a routerLink="/docs" routerLinkActive="here" ariaCurrentWhenActive="page">Docs</a>
         <a routerLink="/downloads" routerLinkActive="here" ariaCurrentWhenActive="page">Downloads</a>
         <a class="far" [href]="github">GitHub</a>
       </nav>
@@ -29,10 +31,13 @@ import { GITHUB } from './release.ts';
       <p>geethdb, a database for SQL, documents, jobs and search.</p>
       <nav aria-label="More">
         <a routerLink="/docs/getting-started">Getting started</a>
+        <a routerLink="/docs">Docs</a>
+        <a routerLink="/downloads">Downloads</a>
         <a routerLink="/docs/security">Security</a>
         <a [href]="github + '/issues'">Report a problem</a>
       </nav>
     </footer>
+    <gd-finder />
   `,
 })
 export class App {

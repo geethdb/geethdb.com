@@ -3,7 +3,7 @@
 
 import { escape, highlight } from '../src/app/highlight.ts';
 
-export type Heading = { id: string; text: string };
+export type Heading = { id: string; text: string; level: number };
 export type Guide = { title: string; html: string; headings: Heading[] };
 
 /** The name that GitHub gives a heading, so that links work here and there. */
@@ -52,7 +52,7 @@ export function convert(source: string, link: (to: string) => string): Guide {
         const end = text.indexOf('```', i + 1);
         if (end < 0) throw new Error(`no end of the code that begins with ${text[i + 1]}`);
         const code = text.slice(i + 1, end).join('\n');
-        html += `<pre tabindex="0"><code>${highlight(code, line.slice(3).trim())}</code></pre>`;
+        html += `<div class="code"><pre tabindex="0"><code>${highlight(code, line.slice(3).trim())}</code></pre><button type="button">Copy</button></div>`;
         i = end + 1;
       } else if (/^#{1,4} /.test(line)) {
         const level = line.indexOf(' ');
@@ -60,7 +60,7 @@ export function convert(source: string, link: (to: string) => string): Guide {
         if (level === 1) title = plain(name);
         else {
           const id = idOf(plain(name), used);
-          if (level === 2) headings.push({ id, text: plain(name) });
+          if (level < 4) headings.push({ id, text: plain(name), level });
           html += `<h${level} id="${id}">${inline(name)}</h${level}>`;
         }
         if (level === 1) idOf(plain(name), used);
@@ -100,4 +100,24 @@ export function convert(source: string, link: (to: string) => string): Guide {
   const html = blocks(lines);
   if (!title) throw new Error('a guide needs a title');
   return { title, html, headings };
+}
+
+/** The text of a guide in parts, one for each heading, for the search. */
+export function partsOf(guide: Guide): { id: string; heading: string; text: string }[] {
+  const parts: { id: string; heading: string; text: string }[] = [];
+  let [id, heading, start] = ['', '', 0];
+  const add = (end: number) => {
+    const html = guide.html.slice(start, end).replace(/<button.*?<\/button>/g, '');
+    const text = html.replace(/<\/(p|li|td|th|tr|pre|h4)>/g, ' ').replace(/<[^>]+>/g, '');
+    const names: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"' };
+    parts.push({ id, heading, text: text.replace(/&(amp|lt|gt|quot);/g, (_, name) => names[name]!).replace(/\s+/g, ' ').trim() });
+  };
+  for (const match of guide.html.matchAll(/<h[23] id="([^"]+)">.*?<\/h[23]>/g)) {
+    add(match.index);
+    id = match[1]!;
+    heading = guide.headings.find((one) => one.id === id)!.text;
+    start = match.index + match[0].length;
+  }
+  add(guide.html.length);
+  return parts.filter((part) => part.heading || part.text);
 }

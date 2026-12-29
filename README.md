@@ -15,9 +15,15 @@ npm run build      # the finished website in dist/website/browser
 npm test           # looks at it in Edge or Chrome
 ```
 
+The sea charts in `public/pictures` are drawn by `python tools/chart.py`. The pictures `navigator-*.webp` show geeth
+navigator with made-up orders. All of them are kept here, so the website can be built without Python.
+
+The search of the docs runs in the browser of whoever searches. `npm run guides` prepares its texts, and
+`src/app/find.ts` decides what comes first.
+
 ## Put it online
 
-GitHub does that by itself after every push to `main`, and once a day for new guides. Switch it on once: in the
+GitHub does that by itself after every push to `main`, and once a day for changes of the docs. Switch it on once: in the
 settings of the repository, under Pages, choose **GitHub Actions** as the source. Then start the workflow `website` under
 Actions.
 

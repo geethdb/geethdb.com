@@ -9,7 +9,7 @@ import { about } from '../about.ts';
   template: `
     <section class="plain">
       <h1>This page is not on the chart</h1>
-      <p>The address may have changed. The <a routerLink="/docs">guides</a> and the
+      <p>The address may have changed. The <a routerLink="/docs">docs</a> and the
         <a routerLink="/downloads">downloads</a> are still where they were.</p>
     </section>
   `,

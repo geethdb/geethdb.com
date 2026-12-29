@@ -5,7 +5,7 @@
 import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-import { convert } from './markdown.ts';
+import { convert, partsOf } from './markdown.ts';
 import type { Guide } from './markdown.ts';
 
 const root = join(import.meta.dirname, '..');
@@ -65,8 +65,12 @@ const groups = groupsOf(readFileSync(join(from, 'README.md'), 'utf8'), names).ma
 }));
 writeFileSync(join(to, 'index.ts'), `// Made by tools/guides.ts
 export const GROUPS = ${JSON.stringify(groups, null, 2)};
-export const GUIDES: Record<string, () => Promise<{ default: { title: string; html: string; headings: { id: string; text: string }[] } }>> = {
+export const GUIDES: Record<string, () => Promise<{ default: { title: string; html: string; headings: { id: string; text: string; level: number }[] } }>> = {
 ${names.map((name) => `  '${name}': () => import('./${name}.ts'),`).join('\n')}
 };
 `);
+const parts = groups.flatMap((group) => group.guides).flatMap(({ name, title }) =>
+  partsOf(guides.get(name)!).map((part) => [name, title, part.id, part.heading, part.text]),
+);
+writeFileSync(join(to, 'all-parts.ts'), `import type { Part } from '../../find.ts';\nexport default ${JSON.stringify(parts)} as Part[];\n`);
 console.log(`${names.length} guides from ${from}, ${links.length} links`);
