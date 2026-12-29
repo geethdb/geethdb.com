@@ -1,0 +1,43 @@
+# Builds and tests every other branch in the same way as the website, but puts nothing online.
+name: check
+
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: geethdb/docs
+          path: docs
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          registry-url: https://registry.npmjs.org
+          scope: '@geeth.io'
+      - name: Install the packages
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then echo "::error::The secret NPM_TOKEN is missing."; exit 1; fi
+          wanted=$(node -p "require('./package.json').dependencies?.['@geeth.io/theme'] ?? require('./package.json').devDependencies['@geeth.io/theme']")
+          newest=$(npm view @geeth.io/theme version 2>/dev/null) || true
+          if [ -z "$newest" ]; then echo "::error::NPM_TOKEN cannot read @geeth.io/theme."; exit 1; fi
+          if [ -z "$(npm view "@geeth.io/theme@$wanted" version 2>/dev/null)" ]; then
+            echo "::error::Version $wanted of @geeth.io/theme is not on npm. The newest one there is $newest."; exit 1
+          fi
+          npm ci
+      - run: npm run build
+      - run: npm run online
+        env:
+          BASE: /geethdb.com/
+      - run: npm test

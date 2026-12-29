@@ -32,25 +32,20 @@ compass, the harbor and the layout of the pages. It works out all colors from th
 The search of the docs runs in the browser of whoever searches. `npm run guides` prepares its texts, and
 `src/app/find.ts` decides what comes first.
 
-## Before this can go online
+## The theme on GitHub
 
-Geeth Theme is a private package, and GitHub cannot reach `../libs/theme`. Two things are needed before this is merged
-into
-`main`; until then, the website that is online stays as it is.
+Geeth Theme is a private package on npm. GitHub needs a token to read it: on npmjs.com, make a granular access token that
+can only **read** `@geeth.io/theme`. In the settings of this repository, under Secrets and variables → Actions, save it as
+the secret `NPM_TOKEN`. Never write the token into a file. It runs out some day; the build then says that it needs a new
+one, and the website that is online stays as it is.
 
-1. Version 0.6.0 of `@geeth.io/theme` or a later one has to be on npm. Then use it here instead of the folder, and
-   commit
-   `package.json` and `package-lock.json`:
+For a newer version of the theme, sign in with `npm login`, then:
 
-   ```
-   npm login
-   npm install --save-exact @geeth.io/theme@0.6.0
-   ```
+```
+npm install --save-exact @geeth.io/theme@VERSION
+```
 
-2. GitHub needs a token for npm. On npmjs.com, make a granular access token that can only **read** `@geeth.io/theme`. In
-   the settings of this repository, under Secrets and variables → Actions, save it as the secret `NPM_TOKEN`. Never
-   write
-   the token into a file. It runs out some day; the build then says that it needs a new one.
+Every branch other than `main` is built and tested as well, but does not go online.
 
 ## Put it online
 

@@ -42,7 +42,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::The secret NPM_TOKEN is missing. The README says how to make it, under Before this can go online."
+            echo "::error::The secret NPM_TOKEN is missing. The README says how to make it, under The theme on GitHub."
             exit 1
           fi
           npm ci || { echo "::error::If npm did not find or allow @geeth.io/theme, NPM_TOKEN needs a new token that can read it."; exit 1; }
