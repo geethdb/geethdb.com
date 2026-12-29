@@ -37,8 +37,12 @@ const HELPERS = `
   };
   window.__place = (e) => {
     if (!e || e.disabled || e.ariaDisabled === 'true') return null;
-    e.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    e.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
     const r = e.getBoundingClientRect();
+    // What still moves cannot be hit.
+    const was = window.__was;
+    window.__was = { e, x: r.x, y: r.y };
+    if (was?.e !== e || was.x !== r.x || was.y !== r.y) return null;
     const [x, y] = [r.x + r.width / 2, r.y + Math.min(r.height / 2, 40)];
     const hit = document.elementFromPoint(x, y);
     return hit && (e.contains(hit) || hit.contains(e)) ? { x, y } : null;

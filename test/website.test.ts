@@ -376,12 +376,13 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
       for (const [name, place, top] of [['docs/queries/', '', 1500], ['docs/jobs/', '#saving', 0], ['', '', 1500]] as const) {
         await page.send('Page.navigate', { url: 'about:blank' });
         await page.send('Page.navigate', { url: there + name + place });
-        await page.until(`location.href.startsWith('http') && document.querySelector('.bottom')`, 'the page');
+        await page.until(`location.href.startsWith('http') && document.readyState !== 'loading' && document.querySelector('.bottom')`, 'the page');
         assert.equal(await page.eval(`!!document.querySelector('.g-theme-switch')`), false, 'the program is there already');
         if (top) await page.eval(`scrollTo({ top: ${top}, behavior: 'instant' })`);
         if (!name) await page.eval(`document.querySelectorAll('.tabs button')[2].click()`);
         await page.until(`document.querySelector('.g-theme-switch')`, 'the program');
-        await new Promise((resolve) => setTimeout(resolve, 1200));
+        // The parts of a page come one after the other, each as late as the one before.
+        await new Promise((resolve) => setTimeout(resolve, 3000));
         if (top) assert.equal(await page.eval('Math.round(scrollY)'), top, name);
         // The typeface can come after the jump and move the text a little.
         else assert.ok(Math.abs((await page.eval<number>(`document.getElementById('saving').getBoundingClientRect().top`)) - 88) < 20, name);
