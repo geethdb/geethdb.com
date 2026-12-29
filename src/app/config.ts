@@ -1,7 +1,8 @@
-import { LocationStrategy, TrailingSlashPathLocationStrategy } from '@angular/common';
+import { LocationStrategy, TrailingSlashPathLocationStrategy, ViewportScroller } from '@angular/common';
+import { inject, provideEnvironmentInitializer } from '@angular/core';
 import type { ApplicationConfig } from '@angular/core';
-import { provideClientHydration } from '@angular/platform-browser';
-import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
+import { provideClientHydration, withEventReplay } from '@angular/platform-browser';
+import { provideRouter, Router, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
 import type { ResolveFn, Routes } from '@angular/router';
 
 import { GUIDES } from './guides/made/index.ts';
@@ -33,6 +34,15 @@ export const ROUTES: Routes = [
   { path: '**', loadComponent: async () => (await import('./pages/missing.ts')).Missing },
 ];
 
+/** The router goes to the top of every new page, also of the one that somebody has just opened and is reading. */
+function keepFirstPlace(): void {
+  const [scroller, router] = [inject(ViewportScroller), inject(Router)];
+  const go = scroller.scrollToPosition.bind(scroller);
+  scroller.scrollToPosition = (place, how) => {
+    if (router.lastSuccessfulNavigation()?.id !== 1) go(place, how);
+  };
+}
+
 export const CONFIG: ApplicationConfig = {
   providers: [
     provideRouter(
@@ -40,7 +50,9 @@ export const CONFIG: ApplicationConfig = {
       withComponentInputBinding(),
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
-    provideClientHydration(),
+    // Somebody may already scroll and click while the page is still starting. Both stay as they are.
+    provideClientHydration(withEventReplay()),
+    provideEnvironmentInitializer(keepFirstPlace),
     // GitHub Pages sends an address without the slash on to the one with it, so links lead there right away.
     { provide: LocationStrategy, useClass: TrailingSlashPathLocationStrategy },
   ],

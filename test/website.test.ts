@@ -32,7 +32,8 @@ const pages = readdirSync(site, { recursive: true, encoding: 'utf8' })
   .filter((file) => /(^|[\\/])index\.html$/.test(file) && !file.startsWith('404'))
   .map((file) => file.replaceAll('\\', '/').replace(/\/?index\.html$/, ''));
 
-function serve(): Promise<[Server, string]> {
+/** `wait` is how many milliseconds later the program of the page arrives, as on a slow line. */
+function serve(wait = 0): Promise<[Server, string]> {
   const server = createServer((request, response) => {
     const path = decodeURIComponent(new URL(request.url!, 'http://x').pathname);
     let file = path.startsWith(base) ? join(site, path.slice(base.length)) : join(site, 'nowhere');
@@ -42,7 +43,9 @@ function serve(): Promise<[Server, string]> {
     }
     const isThere = existsSync(file);
     if (!isThere) file = join(site, '404', 'index.html');
-    response.writeHead(isThere ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'text/plain' }).end(readFileSync(file));
+    const answer = () => response.writeHead(isThere ? 200 : 404, { 'content-type': TYPES[extname(file)] ?? 'text/plain' }).end(readFileSync(file));
+    if (wait && /(main|chunk)-[^/]*\.js$/.test(path)) setTimeout(answer, wait);
+    else answer();
   });
   return new Promise((resolve) =>
     server.listen(0, '127.0.0.1', () => resolve([server, `http://127.0.0.1:${(server.address() as AddressInfo).port}${base}`])),
@@ -364,6 +367,30 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     await page.eval(`document.querySelector('[data-shape=bars]').scrollIntoView({ behavior: 'instant' })`);
     await page.until(`__film.count > ${count}`, 'the bars');
     assert.deepEqual(page.problems, []);
+  });
+
+  test('who scrolls and clicks before the program of the page is there stays where they are', async () => {
+    const [late, there] = await serve(1000);
+    try {
+      const page = await browser.page();
+      for (const [name, place, top] of [['docs/queries/', '', 1500], ['docs/jobs/', '#saving', 0], ['', '', 1500]] as const) {
+        await page.send('Page.navigate', { url: 'about:blank' });
+        await page.send('Page.navigate', { url: there + name + place });
+        await page.until(`location.href.startsWith('http') && document.querySelector('.bottom')`, 'the page');
+        assert.equal(await page.eval(`!!document.querySelector('.g-theme-switch')`), false, 'the program is there already');
+        if (top) await page.eval(`scrollTo({ top: ${top}, behavior: 'instant' })`);
+        if (!name) await page.eval(`document.querySelectorAll('.tabs button')[2].click()`);
+        await page.until(`document.querySelector('.g-theme-switch')`, 'the program');
+        await new Promise((resolve) => setTimeout(resolve, 1200));
+        if (top) assert.equal(await page.eval('Math.round(scrollY)'), top, name);
+        // The typeface can come after the jump and move the text a little.
+        else assert.ok(Math.abs((await page.eval<number>(`document.getElementById('saving').getBoundingClientRect().top`)) - 88) < 20, name);
+        if (!name) assert.equal(await page.eval(`document.querySelector('.tabs [aria-pressed=true]').textContent`), 'Performance');
+      }
+    } finally {
+      late.close();
+      late.closeAllConnections();
+    }
   });
 
   test('somebody finds the download, a guide and a place in it', async () => {
