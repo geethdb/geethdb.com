@@ -28,7 +28,7 @@ import { GITHUB } from './release.ts';
     </header>
     <main id="text" tabindex="-1"><router-outlet /></main>
     <footer class="bottom">
-      <p>geethdb, a database for SQL, documents, jobs and search.</p>
+      <p>geethdb, a database for SQL, documents, jobs and search.<br />© 2026 Geeth LLC. All rights reserved.</p>
       <nav aria-label="More">
         <a routerLink="/docs/getting-started">Getting started</a>
         <a routerLink="/docs">Docs</a>

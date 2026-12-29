@@ -1,0 +1,9 @@
+The website of geethdb
+Copyright 2026 Geeth LLC. All rights reserved.
+
+This website is the proprietary property of Geeth LLC: the code, the texts, the drawings, the pictures and the mark.
+No part of it may be copied, changed or passed on without written permission from Geeth LLC.
+
+The exceptions are the works of others that it uses. They belong to their makers and stay under their own open licences:
+the typeface B612 (SIL Open Font License, in the folder of its files) and the npm packages (3rdpartylicenses.txt, which
+the build writes).

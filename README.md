@@ -76,3 +76,7 @@ npm run release 0.1.0 ../files https://BUCKET.s3.REGION.amazonaws.com/geethdb/
 
 This writes `src/app/release.json` with the address, the sizes and the checksums. Commit and push it. After the first
 time, `public/files` can go.
+
+## Whose it is
+
+Copyright 2026 Geeth LLC. All rights reserved. [NOTICE.txt](NOTICE.txt) says more.
