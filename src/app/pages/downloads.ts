@@ -1,7 +1,7 @@
-import { afterNextRender, Component, computed, signal } from '@angular/core';
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { about } from '../about.ts';
+import { About } from '../about.ts';
 import { Command } from '../parts/command.ts';
 import { DATE, DOWNLOADS, FULL_FOLDER, NAMES, READY, SUMS, systemOf, VERSION } from '../release.ts';
 import type { System } from '../release.ts';
@@ -124,7 +124,8 @@ export class Downloads {
   protected readonly steps = computed(() => STEPS[this.chosen()]);
 
   constructor() {
-    about('Download geethdb for Windows, Linux and Mac', 'One program with everything in it. Nothing else to install.');
+    const text = 'Get geethdb for Windows 10 and 11, Linux and macOS, on Intel, AMD, ARM and Apple chips. One program with everything in it, nothing else to install.';
+    inject(About).set('Download geethdb for Windows, Linux and Mac', text, 'downloads/');
     afterNextRender(() => this.yours.set(systemOf(navigator.userAgent)));
   }
 

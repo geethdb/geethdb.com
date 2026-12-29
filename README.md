@@ -47,6 +47,17 @@ npm install --save-exact @geeth.io/theme@VERSION
 
 Every branch other than `main` is built and tested as well, but does not go online.
 
+## What search engines see
+
+- **Titles and descriptions** of the guides are in `src/app/guides/found.ts`, those of the other pages in the pages. A
+  new guide works without an entry: then both come from the overview of the docs.
+- **Everything else** comes by itself: `src/app/about.ts` gives each page its only address, its preview and its
+  structured data, and `npm run online` writes `sitemap.xml` and `robots.txt`.
+- **The preview picture** of links is made by `node tools/share.ts`, after a change of the logo or the name.
+
+Tell Google about the website in the [Search Console](https://search.google.com/search-console): add the domain, and
+under Sitemaps the address of `sitemap.xml`.
+
 ## Put it online
 
 GitHub does that by itself after every push to `main`, and once a day for changes of the docs. Switch it on once: in the
@@ -64,7 +75,7 @@ For the address geethdb.com, enter it on the same page as the custom domain, and
 Do not add the domain before it leads there: until then, GitHub would send every visitor to an address that does not
 work.
 
-For another host, run `npm run build` and `npm run online`, and take the folder `dist/website/browser`.
+For another host, run `npm run build` and `SITE=https://example.com/ npm run online`, and take the folder `dist/website/browser`.
 
 ## The downloads
 

@@ -2,7 +2,7 @@ import { afterNextRender, Component, computed, inject, signal } from '@angular/c
 import { DomSanitizer } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
 
-import { about } from '../about.ts';
+import { About, program } from '../about.ts';
 import { GROUPS } from '../guides/made/index.ts';
 import { highlight } from '../highlight.ts';
 import { Compass } from '../parts/compass.ts';
@@ -273,10 +273,8 @@ export class Home {
   );
 
   constructor() {
-    about(
-      'geethdb: one database for every way you ask',
-      'A database for SQL, documents, jobs over large data, search and caching. One program for Windows, Linux and Mac.',
-    );
+    const text = 'One database for SQL, documents, full-text and vector search, big data jobs and caching. A single program for Windows, Linux and Mac.';
+    inject(About).set('geethdb: a database for SQL, documents and vectors', text, '', (site) => program(site, text));
     afterNextRender(() => this.system.set(systemOf(navigator.userAgent)));
   }
 }

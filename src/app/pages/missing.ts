@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { about } from '../about.ts';
+import { About } from '../about.ts';
 
 @Component({
   selector: 'gd-missing',
@@ -16,6 +16,6 @@ import { about } from '../about.ts';
 })
 export class Missing {
   constructor() {
-    about('Not found · geethdb', 'There is no page with this address.');
+    inject(About).set('Not found · geethdb', 'There is no page with this address.', null);
   }
 }

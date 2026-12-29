@@ -1,7 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { about } from '../about.ts';
+import { About } from '../about.ts';
 import { GROUPS } from '../guides/made/index.ts';
 import { SearchButton } from '../parts/finder.ts';
 
@@ -39,6 +39,7 @@ export class Guides {
   protected readonly groups = GROUPS;
 
   constructor() {
-    about('Docs · geethdb', 'How to use geethdb: queries, jobs, search, the server, backups, replicas and clusters.');
+    const text = 'All guides to geethdb: SQL and document queries, jobs, full-text and vector search, the server, users, backups, replicas and clusters.';
+    inject(About).set('Docs: every guide to the database · geethdb', text, 'docs/');
   }
 }

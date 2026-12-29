@@ -14,6 +14,7 @@ import { PALETTES, THEMES } from '@geeth.io/theme';
 import { lookTokens, themeTokens } from '../node_modules/@geeth.io/theme/js/color.js';
 import { find } from '../src/app/find.ts';
 import type { Part } from '../src/app/find.ts';
+import { FOUND } from '../src/app/guides/found.ts';
 import { highlight } from '../src/app/highlight.ts';
 import { systemOf } from '../src/app/release.ts';
 import { convert, partsOf } from '../tools/markdown.ts';
@@ -57,11 +58,46 @@ test('every link inside of the website leads somewhere', () => {
       const file = join(site, pathname.slice(base.length));
       const target = existsSync(file) && statSync(file).isFile() ? file : join(file, 'index.html');
       assert.ok(existsSync(target), `${page} links to ${address}`);
+      assert.ok(target === file || pathname.endsWith('/'), `${page} links to ${address}, which GitHub sends on to another address`);
       if (hash) assert.ok(readFileSync(target, 'utf8').includes(`id="${hash.slice(1)}"`), `${page} links to ${address}`);
       count++;
     }
   }
   assert.ok(count > 500, `only ${count} links`);
+});
+
+test('search engines find every page, and each has a title and an address of its own', () => {
+  const root = /data-site="([^"]+)"/.exec(readFileSync(join(site, 'index.html'), 'utf8'))![1]!;
+  assert.ok(root.startsWith('https://') && root.endsWith(base), root);
+  const seen = new Set<string>();
+  for (const page of pages) {
+    const [head] = readFileSync(join(site, page, 'index.html'), 'utf8').split('</head>') as [string];
+    const all = (pattern: RegExp) => [...head.matchAll(pattern)].map((match) => match[1]!);
+    const address = root + (page && `${page}/`);
+    assert.deepEqual(all(/<link rel="canonical" href="([^"]*)"/g), [address]);
+    assert.deepEqual(all(/<meta property="og:url" content="([^"]*)"/g), [address]);
+    assert.ok(!head.includes('noindex'), page);
+    for (const pattern of [/<title>([^<]+)<\/title>/g, /<meta name="description" content="([^"]+)"/g]) {
+      const [text, ...more] = all(pattern);
+      assert.ok(text && !more.length && !seen.has(text), `${page}: ${text}`);
+      seen.add(text);
+    }
+    const [picture] = all(/<meta property="og:image" content="([^"]*)"/g);
+    assert.ok(picture!.startsWith(root) && existsSync(join(site, picture!.slice(root.length))), picture);
+    const data = all(/<script id="data" type="application\/ld\+json">(.*?)<\/script>/gs);
+    assert.equal(data.length, page === '' || page.startsWith('docs/') ? 1 : 0, page);
+    for (const one of data) assert.ok(JSON.parse(one)['@graph'].every((part: { url?: string }) => !part.url || part.url === address), page);
+  }
+  const map = [...readFileSync(join(site, 'sitemap.xml'), 'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]!);
+  assert.deepEqual(map.toSorted(), pages.map((page) => root + (page && `${page}/`)).toSorted());
+  assert.ok(readFileSync(join(site, 'robots.txt'), 'utf8').includes(`\nSitemap: ${root}sitemap.xml\n`));
+  assert.ok(readFileSync(join(site, '404.html'), 'utf8').includes('<meta name="robots" content="noindex">'));
+});
+
+test('titles and descriptions fit into the results of a search engine', () => {
+  for (const [name, [title, description]] of Object.entries(FOUND)) {
+    assert.ok(title.length <= 50 && description.length >= 70 && description.length <= 160, name);
+  }
 });
 
 test('the licences of others come with the website', () => {
@@ -285,7 +321,11 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.click('Queries');
     await page.sees('geethdb takes SQL and document queries');
     await page.click('jobs');
-    await page.until(`location.pathname === '${base}docs/jobs' && document.title.startsWith('Jobs')`, 'the guide on jobs');
+    await page.until(`location.pathname === '${base}docs/jobs/' && document.title.startsWith('Big data jobs')`, 'the guide on jobs');
+    const told = `[document.querySelector('link[rel=canonical]').href, document.querySelectorAll('#data').length, JSON.parse(document.getElementById('data').textContent)['@graph'][0].url]`;
+    const jobs = await page.eval<[string, number, string]>(told);
+    assert.ok(jobs[0].endsWith(`${base}docs/jobs/`), jobs[0]);
+    assert.deepEqual(jobs.slice(1), [1, jobs[0]]);
     await page.click('below');
     await page.until(`location.hash === '#saving' && Math.abs(document.getElementById('saving').getBoundingClientRect().top - 88) < 5`, 'the place');
     await page.until(`document.querySelector('.places a.here')?.textContent.trim() === 'Saving'`, 'the place in the list');
@@ -294,11 +334,12 @@ describe('in a browser', { skip: !BROWSER && 'there is no Edge or Chrome here' }
     await page.fill('Search the docs', 'sign in password');
     await page.sees('Sign in with a password');
     await page.press('Enter');
-    await page.until(`location.pathname === '${base}docs/users' && location.hash === '#sign-in-with-a-password'
+    await page.until(`location.pathname === '${base}docs/users/' && location.hash === '#sign-in-with-a-password'
       && Math.abs(document.getElementById('sign-in-with-a-password').getBoundingClientRect().top - 88) < 5`, 'what was found');
     assert.equal(await page.eval(`document.querySelector('dialog').open`), false);
     await page.go(`${address}nowhere/else`);
     await page.sees('This page is not on the chart');
+    await page.until(`document.querySelector('meta[name=robots]')?.content === 'noindex'`, 'nothing for search engines');
     assert.deepEqual(page.problems.filter((p) => !p.includes('404')), []);
   });
 });

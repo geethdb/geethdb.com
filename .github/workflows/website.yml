@@ -30,6 +30,7 @@ jobs:
         with:
           repository: geethdb/docs
           path: docs
+          fetch-depth: 0 # The sitemap says when each guide has changed.
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -52,7 +53,7 @@ jobs:
       # Until geethdb.com leads here, the website is in a folder of geethdb.github.io.
       - run: npm run online
         env:
-          BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE: ${{ steps.pages.outputs.base_url }}
       - run: node tools/tell.ts
       - uses: actions/upload-pages-artifact@v3
         with:

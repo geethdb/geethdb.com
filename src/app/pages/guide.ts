@@ -1,8 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { afterNextRender, Component, computed, DestroyRef, effect, inject, input, signal } from '@angular/core';
-import { DomSanitizer, Meta, Title } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
+import { About, guideData } from '../about.ts';
+import { FOUND } from '../guides/found.ts';
 import { GROUPS } from '../guides/made/index.ts';
 import { GITHUB } from '../release.ts';
 
@@ -82,11 +84,11 @@ export class GuidePage {
   protected readonly html = computed(() => this.safe.bypassSecurityTrustHtml(this.guide().html));
 
   constructor() {
-    const [title, meta, ends] = [inject(Title), inject(Meta), inject(DestroyRef)];
+    const [about, ends] = [inject(About), inject(DestroyRef)];
     effect(() => {
-      const about = `${this.guide().title}: ${this.here()?.about}. From the docs of geethdb.`;
-      title.setTitle(`${this.guide().title} · geethdb`);
-      meta.updateTag({ name: 'description', content: about });
+      const { name, title, about: says } = this.here()!;
+      const [shown, text] = FOUND[name] ?? [title, `${title}: ${says}. From the docs of geethdb.`];
+      about.set(`${shown} · geethdb`, text, `docs/${name}/`, (site) => guideData(site, name, title, text));
     });
     afterNextRender(() => {
       const window = this.page.defaultView!;
@@ -128,7 +130,7 @@ export class GuidePage {
     if (!link || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
     if (!link.href.startsWith(this.page.baseURI)) return;
     event.preventDefault();
-    void this.router.navigateByUrl(`/${link.href.slice(this.page.baseURI.length)}`);
+    void this.router.navigateByUrl(`/${link.href.slice(this.page.baseURI.length).replace(/\/(?=#|$)/, '')}`);
   }
 
   private async copy(button: HTMLButtonElement): Promise<void> {

@@ -18,6 +18,7 @@ jobs:
         with:
           repository: geethdb/docs
           path: docs
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -39,5 +40,5 @@ jobs:
       - run: npm run build
       - run: npm run online
         env:
-          BASE: /geethdb.com/
+          SITE: https://geethdb.github.io/geethdb.com/
       - run: node tools/tell.ts

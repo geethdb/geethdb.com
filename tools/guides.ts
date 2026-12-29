@@ -46,9 +46,9 @@ for (const name of names) {
     const [, file = '', part = ''] = /^([\w-]+\.md)?(?:#(.+))?$/.exec(address) ?? [];
     if (!file && !part) throw new Error(`${name}.md has a link that leads nowhere: ${address}`);
     const guide = file ? file.slice(0, -3) : name;
-    if (guide === 'README') return 'docs';
+    if (guide === 'README') return 'docs/';
     links.push([name, guide, part]);
-    return part ? `docs/${guide}#${part}` : `docs/${guide}`;
+    return part ? `docs/${guide}/#${part}` : `docs/${guide}/`;
   }));
 }
 for (const [name, guide, part] of links) {

@@ -1,3 +1,4 @@
+import { LocationStrategy, TrailingSlashPathLocationStrategy } from '@angular/common';
 import type { ApplicationConfig } from '@angular/core';
 import { provideClientHydration } from '@angular/platform-browser';
 import { provideRouter, withComponentInputBinding, withInMemoryScrolling } from '@angular/router';
@@ -30,5 +31,7 @@ export const CONFIG: ApplicationConfig = {
       withInMemoryScrolling({ scrollPositionRestoration: 'enabled', anchorScrolling: 'enabled' }),
     ),
     provideClientHydration(),
+    // GitHub Pages sends an address without the slash on to the one with it, so links lead there right away.
+    { provide: LocationStrategy, useClass: TrailingSlashPathLocationStrategy },
   ],
 };
