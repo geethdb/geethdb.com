@@ -55,7 +55,7 @@ Grace       1  12.25`,
     field: 'deep',
     guide: 'jobs',
     language: 'sql',
-    says: 'Map, reduce and join over whole tables, on every core. Long ones go on in the background, even after a failure.',
+    says: 'Map, reduce and join over whole tables and CSV files, on every core. Long ones go on in the background, even after a failure.',
     question: `FROM orders
 | JOIN users u ON u.id = user_id
 | REDUCE sum(total) AS spent BY u.city AS city
