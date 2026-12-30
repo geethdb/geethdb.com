@@ -40,7 +40,7 @@ cd geethdb-${VERSION}
   template: `
     <div class="film strip" gdFilm>
       <div class="stage" aria-hidden="true"><canvas></canvas></div>
-      <section class="hot" data-shape="drum" data-side="0.5">
+      <section class="hot" data-film="drum" data-side="0.5">
         <div class="say">
           <h1>Download geethdb</h1>
           <p class="lead">Version {{ version }}{{ date ? ', ' + date : '' }}. One program with everything in it, geeth navigator too.

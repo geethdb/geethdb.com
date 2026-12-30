@@ -41,7 +41,7 @@ db.orders.find({total: {$gt: 40}}, {item: 1, total: 1})
 ```
 
 ```
-{item: "Compass", total: 64.50}
+{item: "Sextant", total: 64.50}
 {item: "Lantern", total: 42.00}
 ```
 

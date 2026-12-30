@@ -2,6 +2,7 @@ import { DOCUMENT, ViewportScroller } from '@angular/common';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
+import { ADDRESS } from './about.ts';
 import { Finder, SearchButton } from './parts/finder.ts';
 import { GITHUB } from './release.ts';
 
@@ -49,13 +50,14 @@ import { GITHUB } from './release.ts';
         <a href="https://geeth-design.github.io/geeth.design/">Geeth Design</a>
         <a href="https://geeth.world/">geeth.world</a>
       </nav>
-      <p class="whose">© 2026 Geeth LLC. All rights reserved.</p>
+      <p class="whose">© 2026 Geeth LLC, {{ address.street }}, {{ address.city }}, {{ address.state }} {{ address.zip }}. All rights reserved. MongoDB, Hadoop, Spark, SQLite and other names are trademarks of their owners, who have nothing to do with geethdb.</p>
     </footer>
     <gd-finder />
   `,
 })
 export class App {
   protected readonly github = GITHUB;
+  protected readonly address = ADDRESS;
   private readonly page = inject(DOCUMENT);
 
   constructor() {

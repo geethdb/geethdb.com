@@ -12,7 +12,7 @@ import { POSTS } from '../posts/made/index.ts';
   template: `
     <div class="film strip" gdFilm>
       <div class="stage" aria-hidden="true"><canvas></canvas></div>
-      <section class="hot" data-shape="documents" data-side="0.5">
+      <section class="hot" data-film="documents" data-side="0.5">
         <div class="say">
           <h1>Blog</h1>
           <p class="lead">How geethdb works inside, what went wrong, and what we learned from it. <a href="feed.xml">Follow it as a feed</a></p>

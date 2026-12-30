@@ -43,7 +43,24 @@ export class About {
   }
 }
 
-const owner = (site: string): Data => ({ '@type': 'Organization', '@id': `${site}company/#geeth`, name: 'Geeth LLC', url: `${site}company/`, logo: `${site}touch-icon.png` });
+/** Where the company is. */
+export const ADDRESS = { street: '1431 Mohican Trl', city: 'Waukesha', state: 'WI', zip: '53189' };
+
+const owner = (site: string): Data => ({
+  '@type': 'Organization',
+  '@id': `${site}company/#geeth`,
+  name: 'Geeth LLC',
+  url: `${site}company/`,
+  logo: `${site}touch-icon.png`,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: ADDRESS.street,
+    addressLocality: ADDRESS.city,
+    addressRegion: ADDRESS.state,
+    postalCode: ADDRESS.zip,
+    addressCountry: 'US',
+  },
+});
 const wayTo = (site: string, ...steps: [name: string, path: string][]): Data => ({
   '@type': 'BreadcrumbList',
   itemListElement: steps.map(([name, path], n) => ({ '@type': 'ListItem', position: n + 1, name, item: site + path })),

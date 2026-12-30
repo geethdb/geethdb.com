@@ -12,7 +12,7 @@ import { SearchButton } from '../parts/finder.ts';
   template: `
     <div class="film strip" gdFilm>
       <div class="stage" aria-hidden="true"><canvas></canvas></div>
-      <section class="deep" data-shape="likeness" data-side="0.5">
+      <section class="deep" data-film="likeness" data-side="0.5">
         <div class="say">
           <h1>Docs</h1>
           <p class="lead">New here? <a routerLink="/docs/getting-started">Getting started</a> leads from the download to the

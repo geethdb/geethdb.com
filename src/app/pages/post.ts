@@ -14,7 +14,7 @@ import { POSTS } from '../posts/made/index.ts';
     @for (one of [here()]; track one.name) {
       <div class="film strip" gdFilm>
         <div class="stage" aria-hidden="true"><canvas></canvas></div>
-        <section [class]="one.field" [attr.data-shape]="one.shape" data-side="0.5">
+        <section [class]="one.field" [attr.data-film]="one.shape" data-side="0.5">
           <div class="say">
             <p class="path"><a routerLink="/blog">Blog</a></p>
             <h1>{{ one.title }}</h1>

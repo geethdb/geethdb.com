@@ -7,3 +7,10 @@ No part of it may be copied, changed or passed on without written permission fro
 The exceptions are the works of others that it uses. They belong to their makers and stay under their own open licences:
 the typefaces (SIL Open Font License, each with its licence in the folder typefaces of the website) and the npm packages
 (all of them in licences.txt on the website). Geeth Theme, with its themes, palettes and icons, belongs to Geeth LLC.
+
+Names of others
+MongoDB is a trademark of MongoDB, Inc. Apache Hadoop, Apache Spark, Hadoop and Spark are trademarks of the Apache Software
+Foundation. SQLite is a trademark of Hipp, Wyrick & Company, Inc. Windows belongs to Microsoft, macOS to Apple, Linux to
+Linus Torvalds, and GitHub to GitHub, Inc. These and all other names of products and companies belong to their owners. They
+are only used to say what geethdb works with, what it can read, and what it was compared with. geethdb is not made, checked
+or recommended by any of them.

@@ -4,7 +4,7 @@ import type { Scene, Stage } from './stage.ts';
 
 /**
  * Shows the records in 3D behind the text, and lets them take another shape while somebody scrolls. The element has a
- * canvas and parts with data-shape, which name the shapes and give the colors --tile-0 to --tile-3. Without WebGL or
+ * canvas and parts with data-film, which name the shapes and give the colors --tile-0 to --tile-3. Without WebGL or
  * scripts, everything but the film is there.
  */
 @Directive({ selector: '[gdFilm]' })
@@ -47,11 +47,13 @@ export class Film {
       this.root.classList.add('still');
       return;
     }
-    this.parts = [...this.root.querySelectorAll<HTMLElement>('[data-shape]')];
+    this.parts = [...this.root.querySelectorAll<HTMLElement>('[data-film]')];
     const calm = matchMedia('(prefers-reduced-motion: reduce)');
     const dark = matchMedia('(prefers-color-scheme: dark)');
     const again = () => {
-      this.isCalm = calm.matches || this.root.classList.contains('slow');
+      // Visitors can also turn motion off in the panel, under Size.
+      const { effects } = document.documentElement.dataset;
+      this.isCalm = calm.matches || effects === 'off' || this.root.classList.contains('slow');
       this.scenes = this.parts.map((part) => this.sceneOf(part));
       this.wake();
     };
@@ -59,7 +61,7 @@ export class Film {
     calm.addEventListener('change', again, { signal });
     dark.addEventListener('change', again, { signal });
     const looks = new MutationObserver(again);
-    looks.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode', 'style'] });
+    looks.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-mode', 'data-effects', 'style'] });
     const seen = new IntersectionObserver(([entry]) => {
       this.isSeen = entry!.isIntersecting;
       this.wake();
@@ -94,7 +96,7 @@ export class Film {
       paint.getImageData(0, 0, 1, 1).data.subarray(0, 3).forEach((value, n) => (colors[i * 3 + n] = value / 255));
     }
     probe.remove();
-    return { shape: part.dataset['shape']!, side: Number(part.dataset['side'] ?? 0), colors };
+    return { shape: part.dataset['film']!, side: Number(part.dataset['side'] ?? 0), colors };
   }
 
   /** How far the film is: 2.5 is halfway from the third shape to the fourth. A shape changes while its part comes in. */

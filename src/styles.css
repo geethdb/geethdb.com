@@ -26,7 +26,10 @@
   --round: var(--g-radius-small);
   --round-big: min(var(--g-radius), 14px);
   --gap: max(1.25rem, 5vw, (100vw - 88rem) / 2);
-  font: 400 1.0625rem/1.6 var(--body);
+  /* What visitors choose in the panel, under Size. */
+  --text: 1;
+  --room: 1;
+  font: 400 calc(1.0625rem * var(--text))/1.6 var(--body);
   color: var(--ink);
   background: var(--page);
   scroll-padding-top: 5.5rem;
@@ -38,6 +41,12 @@
   --heavy: 850;
   --grow: 1;
 }
+:root[data-text='small'] { --text: 0.92; }
+:root[data-text='large'] { --text: 1.1; }
+:root[data-text='larger'] { --text: 1.2; }
+:root[data-density='compact'] { --room: 0.75; }
+:root[data-density='comfortable'] { --room: 1.15; }
+:root[data-density='spacious'] { --room: 1.35; }
 
 *, *::before, *::after { box-sizing: border-box; min-width: 0; }
 body { margin: 0; overflow-x: clip; }
@@ -67,7 +76,7 @@ img { max-width: 100%; height: auto; }
 
 code, pre { font-family: var(--mono); font-size: 0.875em; }
 :not(pre) > code { background: color-mix(in oklab, var(--ink) 9%, transparent); padding: 0.1em 0.3em; border-radius: 3px; overflow-wrap: anywhere; }
-pre { overflow-x: auto; padding: 1.15rem 1.35rem; background: var(--deep); color: #f1f3f6; color-scheme: dark; border-radius: var(--round-big); line-height: 1.6; tab-size: 4; }
+pre { overflow-x: auto; padding: calc(1.15rem * var(--room)) calc(1.35rem * var(--room)); background: var(--deep); color: #f1f3f6; color-scheme: dark; border-radius: var(--round-big); line-height: 1.6; tab-size: 4; }
 pre code { font-size: 0.9375rem; }
 pre .word { color: oklch(from var(--g-second) 0.8 min(c, 0.12) h); }
 pre .text { color: #a5dcae; }
@@ -75,17 +84,17 @@ pre .number { color: oklch(from var(--g-accent) 0.8 min(c, 0.13) h); }
 pre .note { color: #b9bfca; }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.9688rem; }
-th, td { text-align: start; vertical-align: top; padding: 0.7rem 1rem 0.7rem 0; border-bottom: 1px solid var(--line); }
+th, td { text-align: start; vertical-align: top; padding: calc(0.7rem * var(--room)) 1rem calc(0.7rem * var(--room)) 0; border-bottom: 1px solid var(--line); }
 thead th { font-weight: 600; border-bottom: 2px solid var(--ink); }
 .wide { overflow-x: auto; }
 
 .button {
-  display: inline-block; padding: 0.45rem 1rem; border: 2px solid var(--button); border-radius: var(--round); background: var(--button); color: var(--on-button);
+  display: inline-block; padding: calc(0.45rem * var(--room)) calc(1rem * var(--room)); border: 2px solid var(--button); border-radius: var(--round); background: var(--button); color: var(--on-button);
   font-weight: 650; text-decoration: none; transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 .button:hover { background: var(--hot); border-color: var(--hot); color: #fff; }
 .hot .button:hover { background: var(--deep); border-color: var(--deep); }
-.button.big { padding: 0.9rem 1.7rem; font-size: 1.125rem; }
+.button.big { padding: calc(0.9rem * var(--room)) calc(1.7rem * var(--room)); font-size: 1.125rem; }
 .button.quiet { background: transparent; color: var(--ink); border-color: var(--edge); }
 .button.quiet:hover { border-color: var(--ink); background: var(--button); color: var(--on-button); }
 .lead { font-size: clamp(1.1875rem, 1.5vw, 1.375rem); line-height: 1.5; }
@@ -165,7 +174,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .strip .path { margin: 0; color: inherit; font-size: 1rem; }
 
 /* The rest of the first page */
-.band { padding: clamp(4.5rem, 9vw, 8.5rem) var(--gap); }
+.band { padding: calc(clamp(4.5rem, 9vw, 8.5rem) * var(--room)) var(--gap); }
 .intro { display: grid; gap: 1.25rem; justify-items: start; max-width: 50rem; }
 .across { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.75rem 2rem; margin-bottom: 2.5rem; }
 .across a { font-weight: 650; }
@@ -220,6 +229,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .family p { max-width: 32rem; }
 .facts { display: grid; gap: 3rem; }
 .facts dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.5rem; }
+.facts address { margin-top: -2rem; font-style: normal; font-size: 1.25rem; }
 .facts dl > div { display: grid; gap: 0.6rem; align-content: start; padding-top: 1rem; border-top: 3px solid var(--ink); }
 .facts dt { font: var(--heavy) calc(1.7rem * max(var(--grow), 0.72)) / 1.05 var(--head); }
 
@@ -231,7 +241,7 @@ geeth-theme { display: block; min-width: 12.6rem; font-size: 0.9375rem; }
 .shelves li { display: grid; align-content: start; padding-top: 0.8rem; border-top: 2px solid var(--ink); }
 .shelves li a { font-weight: 700; font-size: 1.125rem; }
 .shelves li span { color: var(--faint); }
-.page { padding: clamp(3rem, 5vw, 4.5rem) var(--gap) 6rem; }
+.page { padding: calc(clamp(3rem, 5vw, 4.5rem) * var(--room)) var(--gap) 6rem; }
 .page > * { max-width: 66rem; }
 .page > * + * { margin-top: 1.1rem; }
 .page > h2 { margin-top: 3.5rem; font-size: calc(clamp(2.1rem, 3.6vw, 3rem) * max(var(--grow), 0.65)); }
@@ -260,7 +270,7 @@ gd-command button:hover, .code button:hover { background: var(--hot); color: #ff
 .shelf h2, .places h2 { font: 700 0.9375rem var(--body); letter-spacing: 0; margin: 1.6rem 0 0.4rem; }
 .shelf h2:first-child, .places h2 { margin-top: 0; }
 .shelf ul, .places ul { list-style: none; }
-.shelf a, .places a { display: block; color: var(--faint); text-decoration: none; padding: 0.3rem 0.75rem; border-radius: var(--round); }
+.shelf a, .places a { display: block; color: var(--faint); text-decoration: none; padding: calc(0.3rem * var(--room)) 0.75rem; border-radius: var(--round); }
 .shelf a:hover { background: var(--mild); color: var(--ink); }
 .shelf a.here { background: var(--hot); color: #fff; font-weight: 600; }
 .places a { padding: 0.22rem 0 0.22rem 0.9rem; border-left: 3px solid var(--line); border-radius: 0; }
@@ -365,3 +375,4 @@ article footer .next { grid-column: 2; text-align: end; }
   article footer .next { grid-column: 1; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; } }
+:root[data-effects='off'] *, :root[data-effects='off'] ::before, :root[data-effects='off'] ::after { transition: none !important; }

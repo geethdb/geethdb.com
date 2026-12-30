@@ -271,6 +271,19 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     await page.click('Geeth Theme');
     await page.click('Reset');
     await page.until(`!document.documentElement.style.getPropertyValue('--g-page')`, 'its own colors');
+    // Every choice under Size does something here.
+    await page.click('Size');
+    const sizes = async () => [parseFloat(await color('p', 'fontSize')), parseFloat(await color('.button', 'paddingTop'))] as const;
+    const usual = await sizes();
+    await page.click('Larger');
+    await page.until(`document.documentElement.dataset.text === 'larger'`, 'larger text');
+    assert.ok((await sizes())[0] > usual[0] * 1.15);
+    await page.click('Compact');
+    await page.until(`document.documentElement.dataset.density === 'compact'`, 'less room');
+    assert.ok((await sizes())[1] < usual[1]);
+    await page.click('Reset');
+    await page.until(`!document.documentElement.dataset.text && !document.documentElement.dataset.density`, 'the standard');
+    assert.deepEqual(await sizes(), usual);
     await page.click('Themes');
     const stars = `[...document.querySelectorAll('[data-set-theme]')].map((card) => !!card.querySelector('[aria-label="Default"]'))`;
     assert.deepEqual(await page.eval(`${stars}.flatMap((has, n) => has ? [n] : [])`), [0]);
@@ -353,7 +366,7 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     const [left, right] = [await turned(5), await turned(1355)];
     assert.ok(isSlow || Math.abs(left - right) > 0.2, `${left} and ${right}`);
     for (const shape of ['table', 'copies', 'noise']) {
-      await page.eval(`document.querySelector('[data-shape=${shape}]').scrollIntoView({ behavior: 'instant' })`);
+      await page.eval(`document.querySelector('[data-film=${shape}]').scrollIntoView({ behavior: 'instant' })`);
       await new Promise((resolve) => setTimeout(resolve, 900));
       assert.notEqual(await drawn(shape), first);
     }
@@ -364,7 +377,15 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     await move(20);
     await new Promise((resolve) => setTimeout(resolve, 400));
     assert.equal(await page.eval('__film.count'), count, 'it goes on');
-    await page.eval(`document.querySelector('[data-shape=bars]').scrollIntoView({ behavior: 'instant' })`);
+    // The same without the wish of the system, if it is turned off in the panel.
+    await page.eval(`document.documentElement.dataset.effects = 'off'`);
+    await page.send('Emulation.setEmulatedMedia', { features: [] });
+    await new Promise((resolve) => setTimeout(resolve, 500));
+    const still = await page.eval<number>('__film.count');
+    await move(1300);
+    await new Promise((resolve) => setTimeout(resolve, 400));
+    assert.equal(await page.eval('__film.count'), still, 'it goes on without effects');
+    await page.eval(`document.querySelector('[data-film=bars]').scrollIntoView({ behavior: 'instant' })`);
     await page.until(`__film.count > ${count}`, 'the bars');
     assert.deepEqual(page.problems, []);
   });

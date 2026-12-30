@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-import { About, companyData } from '../about.ts';
+import { About, ADDRESS, companyData } from '../about.ts';
 import { Film } from '../film/film.ts';
 import { GITHUB } from '../release.ts';
 
@@ -47,7 +47,7 @@ export const FAMILY = [
   template: `
     <div class="film strip" gdFilm>
       <div class="stage" aria-hidden="true"><canvas></canvas></div>
-      <section class="cool" data-shape="groups" data-side="0.5">
+      <section class="cool" data-film="groups" data-side="0.5">
         <div class="say">
           <h1>Geeth LLC</h1>
           <p class="lead">The company that makes and owns geethdb, and three more things with the same name.</p>
@@ -76,12 +76,14 @@ export const FAMILY = [
         <div><dt>We own it</dt><dd>geethdb is property of Geeth LLC, all rights reserved. The licences of what others have made are in
           <a href="licences.txt">licences.txt</a>.</dd></div>
       </dl>
-      <p class="lead">Something is wrong, or you would like to tell us something? <a [href]="github + '/issues'">Write to us on GitHub</a>.</p>
+      <p class="lead">Something is wrong, or you would like to tell us something? <a [href]="github + '/issues'">Write to us on GitHub</a>, or send a letter:</p>
+      <address>Geeth LLC<br>{{ address.street }}<br>{{ address.city }}, {{ address.state }} {{ address.zip }}<br>United States</address>
     </section>
   `,
 })
 export class Company {
   protected readonly family = FAMILY;
+  protected readonly address = ADDRESS;
   protected readonly github = GITHUB;
 
   constructor() {

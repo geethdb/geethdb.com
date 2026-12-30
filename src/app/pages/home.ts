@@ -44,7 +44,7 @@ Grace       1  12.25`,
     says: 'Queries in the style of MongoDB, on the very same table.',
     question: `db.orders.find({total: {$gt: 40}}, {item: 1, total: 1})
   .sort({total: -1})`,
-    answer: `{item: "Compass", total: 64.50}
+    answer: `{item: "Sextant", total: 64.50}
 {item: "Lantern", total: 42.00}`,
   },
   {
@@ -103,7 +103,7 @@ const HARD = [
   template: `
     <div class="film" gdFilm>
       <div class="stage" aria-hidden="true"><canvas></canvas></div>
-      <section class="hot opening" data-shape="drum" data-side="0.46">
+      <section class="hot opening" data-film="drum" data-side="0.46">
         <div class="say">
           <h1>One database for every way you ask</h1>
           <p class="lead">geethdb answers SQL, document queries, big jobs and searches from the same data. It is a single program for
@@ -121,7 +121,7 @@ const HARD = [
       </section>
 
       @for (one of asked; track one.name) {
-        <section [class]="one.field" [attr.data-shape]="one.shape" [attr.data-side]="one.side" [class.right]="one.side < 0" [attr.aria-label]="one.name">
+        <section [class]="one.field" [attr.data-film]="one.shape" [attr.data-side]="one.side" [class.right]="one.side < 0" [attr.aria-label]="one.name">
           <div class="say">
             <h2>{{ one.title }}</h2>
             <p class="lead">{{ one.says }}</p>
@@ -136,14 +136,14 @@ const HARD = [
       }
 
       <section class="hot double">
-        <div class="step" data-shape="copies" data-side="0.42">
+        <div class="step" data-film="copies" data-side="0.42">
           <div class="say">
             <h2>Keep three copies.</h2>
             <p class="lead">Every member of a replica set has all the data. The primary takes the changes, and confirms one when two of the
               three have it on their drives.</p>
           </div>
         </div>
-        <div class="step" data-shape="failed" data-side="0.42">
+        <div class="step" data-film="failed" data-side="0.42">
           <div class="say">
             <h2>Lose one. The others carry on.</h2>
             <p class="lead">After one to two seconds without a sign of life, they choose a new primary by themselves. There is no arbiter to
@@ -152,7 +152,7 @@ const HARD = [
           </div>
         </div>
       </section>
-      <section class="deep right" data-shape="groups" data-side="-0.48">
+      <section class="deep right" data-film="groups" data-side="-0.48">
         <div class="say">
           <h2>Outgrow one computer.</h2>
           <p class="lead">A cluster spreads the data over more groups of servers. Queries, joins and indexes work across all of them, and your
@@ -160,7 +160,7 @@ const HARD = [
           <p class="more"><a routerLink="/docs/cluster">Clusters</a></p>
         </div>
       </section>
-      <section class="cool" data-shape="noise" data-side="0.48">
+      <section class="cool" data-film="noise" data-side="0.48">
         <div class="say">
           <h2>To anyone else, noise.</h2>
           <p class="lead">A new database is encrypted from the start.</p>
