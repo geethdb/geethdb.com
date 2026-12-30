@@ -155,8 +155,8 @@ const HARD = [
       <section class="deep right" data-film="groups" data-side="-0.48">
         <div class="say">
           <h2>Outgrow one computer.</h2>
-          <p class="lead">A cluster spreads the data over more groups of servers. Queries, joins and indexes work across all of them, and your
-            programs still see one database.</p>
+          <p class="lead">A cluster spreads the data over more groups of servers. They all work on a question together, joins included, and
+            your programs still see one database.</p>
           <p class="more"><a routerLink="/docs/cluster">Clusters</a></p>
         </div>
       </section>
