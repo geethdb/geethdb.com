@@ -419,8 +419,13 @@ describe('in a browser', { concurrency: 4, skip: !BROWSER && 'there is no Edge o
     const page = await browser.page();
     await page.go(address);
     const system = systemOf(await page.eval('navigator.userAgent'))!;
-    await page.click('Performance');
-    await page.until(`document.querySelector('.look img').src.includes('performance')`, 'the picture');
+    // On GitHub's computers the first click sometimes misses, because the page still moves. A person clicks again.
+    const isShown = `document.querySelector('.look img').src.includes('performance')`;
+    for (let clicks = 0; clicks < 3 && !(await page.eval(isShown)); clicks++) {
+      await page.click('Performance');
+      await page.eval(`new Promise((done) => setTimeout(done, 1000))`);
+    }
+    await page.until(isShown, 'the picture');
     await page.click('All downloads');
     await page.sees('Download geethdb', 'geethdb-linux-arm64.tar.gz');
     assert.equal(await page.eval(`document.querySelector('.downloads tr.yours a').href.includes('${system}')`), true);

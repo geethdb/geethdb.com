@@ -40,5 +40,5 @@ jobs:
       - run: npm run build
       - run: npm run online
         env:
-          SITE: https://geethdb.github.io/geethdb.com/
+          SITE: https://geethdb.com/
       - run: node tools/tell.ts

@@ -50,7 +50,7 @@ jobs:
       - run: npm run build
       - uses: actions/configure-pages@v5
         id: pages
-      # Until geethdb.com leads here, the website is in a folder of geethdb.github.io.
+      # GitHub knows the address: geethdb.com, or a folder of geethdb.github.io if the domain is taken out of the settings.
       - run: npm run online
         env:
           SITE: ${{ steps.pages.outputs.base_url }}
