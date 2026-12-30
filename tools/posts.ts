@@ -10,7 +10,7 @@ const root = join(import.meta.dirname, '..');
 const to = join(root, 'src', 'app', 'posts', 'made');
 /** Of the posts of one day, these come first and in this order. */
 const ORDER = [
-  'one-table-five-questions', 'how-to-crash-a-database', 'the-ten-nearest-of-a-million', 'the-cache-that-kept-the-wrong-things',
+  'a-million-orders-on-every-core', 'one-table-five-questions', 'how-to-crash-a-database', 'the-ten-nearest-of-a-million', 'the-cache-that-kept-the-wrong-things',
   'three-servers-and-no-arbiter', 'an-answer-you-can-check', 'a-relay-that-cannot-read',
 ];
 

@@ -55,7 +55,7 @@ Grace       1  12.25`,
     field: 'deep',
     guide: 'jobs',
     language: 'sql',
-    says: 'Map, reduce and join over whole tables, on every core and every computer of a cluster. Page ranking is one step.',
+    says: 'Map, reduce and join over whole tables, on every core. Long ones go on in the background, even after a failure.',
     question: `FROM orders
 | JOIN users u ON u.id = user_id
 | REDUCE sum(total) AS spent BY u.city AS city
@@ -92,9 +92,9 @@ const VIEWS = [
 /** From docs/benchmarks. */
 const HARD = [
   { much: '15', of: 'ms', what: 'to search the words of 522,931 texts, 23 times faster than SQLite' },
+  { much: '35', of: 'ms', what: 'to add up 1,000,000 orders by city, ten times faster than SQLite on one core' },
   { much: '98,000', of: 'per second', what: 'records by their key, for 16 programs at once' },
   { much: '2,600', of: 'per second', what: 'records added by 16 programs, each safe on the drive' },
-  { much: '199,000', of: 'per second', what: 'records added by one program without a server, 1,000 at a time' },
 ];
 
 @Component({
@@ -170,7 +170,7 @@ const HARD = [
               <a routerLink="/docs/server" fragment="how-servers-talk-to-each-other">Connections</a></dd></div>
             <div><dt>For people</dt><dd>Everyone signs in with rights of their own, and a journal tells who did what.
               <a routerLink="/docs/users">Users</a></dd></div>
-            <div><dt>After a mistake</dt><dd>Backups save every change within a minute, and bring back any moment.
+            <div><dt>After a mistake</dt><dd>Backups save every change within a minute, encrypted, and bring back any moment.
               <a routerLink="/docs/backups">Backups</a></dd></div>
           </dl>
         </div>
